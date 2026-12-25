@@ -9,7 +9,8 @@ export const KEYS = ['title', 'start', 'how', 'back', 'goal', 'limit', 'platform
   'hGoal', 'hColor', 'hWrong', 'gLR', 'aTurn', 'gUD', 'aStraight', 'gHold', 'aHold', 'sound', 'shake',
   'dead', 'missed', 'win', 'left', 'out', 'taxi', 'late', 'best', 'again', 'share', 'copied', 'walk', 'toTitle', 'trail', 'shortest',
   'n1', 'n2', 'n3', 'n4', 'n5', 't1', 't2', 't3', 't4', 't5', 'next', 'clear', 'pick', 'work', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7',
-  'daily', 'once', 'streak', 'wait', 'calm', 'light']; // n=駅の名前 t=駅のひとこと b=ビル;
+  'daily', 'once', 'streak', 'wait', 'calm', 'light',
+  'paused', 'resume', 'retry', 'giveUp', 'retries', 'privacy', 'adset', 'gTap', 'aTap', 'gDash', 'aDash']; // n=駅の名前 t=駅のひとこと b=ビル;
 const RAW = {
 ja: `終電ダッシュ
 スタート
@@ -23,7 +24,7 @@ ja: `終電ダッシュ
 本日の運転は終了しました
 頭の上の案内板を読んで、{s}秒以内に終電のホームへ飛び込もう。
 青はホーム、黄色は出口。外へ出たら、そこで終わり。
-道を間違えると行き止まり。引き返せるが、約10秒失う。
+道を間違えると行き止まり。引き返せるが、約8秒失う。
 左右になぞる
 次の分かれ道で曲がる
 上下になぞる
@@ -73,7 +74,18 @@ ja: `終電ダッシュ
 {n}日連続
 次の駅まで {t}
 画面酔いをおさえる
-動きを軽くする`,
+動きを軽くする
+ひと休み
+つづける
+広告を見て、間違えた分かれ道からやり直す
+あきらめる
+やり直し{n}回
+プライバシーポリシー
+広告の設定
+左右を軽くたたく
+通行人をよける（近づきすぎると足が止まる）
+ダッシュボタン
+押している間だけ速く走る（息が切れるまで）`,
 en: `Last Train Dash
 Start
 How to play
@@ -86,7 +98,7 @@ Gates
 Service has ended for today
 Read the signs overhead and reach the last train's platform within {s} seconds.
 Blue means platforms, yellow means exits. Step outside and it's over.
-A wrong turn is a dead end. You can come back, but you lose about 10 seconds.
+A wrong turn is a dead end. You can come back, but you lose about 8 seconds.
 Swipe left or right
 Turn at the next junction
 Swipe up or down
@@ -136,7 +148,18 @@ Everyone runs the same station. One try a day.
 Day streak: {n}
 Next station in {t}
 Reduce motion sickness
-Light graphics`,
+Light graphics
+Paused
+Resume
+Watch an ad to go back to your wrong turn
+Give up
+Do-overs: {n}
+Privacy policy
+Ad settings
+Tap left or right
+Dodge people (get too close and you stumble to a stop)
+Dash button
+Hold to run faster until you run out of breath`,
 es: `Corre al último tren
 Empezar
 Cómo se juega
@@ -149,7 +172,7 @@ Torniquetes
 El servicio de hoy ha terminado
 Lee los carteles y llega al andén del último tren en {s} segundos.
 Azul: andenes. Amarillo: salidas. Si sales a la calle, se acabó.
-Un camino equivocado no tiene salida. Puedes volver, pero pierdes unos 10 segundos.
+Un camino equivocado no tiene salida. Puedes volver, pero pierdes unos 8 segundos.
 Desliza a los lados
 Girar en el próximo cruce
 Desliza arriba o abajo
@@ -199,7 +222,18 @@ Todos corren la misma estación. Un intento al día.
 Días seguidos: {n}
 Próxima estación en {t}
 Reducir el mareo
-Gráficos ligeros`,
+Gráficos ligeros
+En pausa
+Continuar
+Mira un anuncio y vuelve al desvío equivocado
+Rendirse
+Repeticiones: {n}
+Política de privacidad
+Ajustes de anuncios
+Toca a la izquierda o derecha
+Esquiva a la gente (si te acercas mucho, te frenas)
+Botón de sprint
+Mantén pulsado para correr más, hasta quedarte sin aliento`,
 pt: `Corra para o Último Trem
 Começar
 Como jogar
@@ -212,7 +246,7 @@ Catracas
 O serviço de hoje terminou
 Leia as placas e chegue à plataforma do último trem em {s} segundos.
 Azul: plataformas. Amarelo: saídas. Se for para a rua, acabou.
-O caminho errado não tem saída. Dá para voltar, mas você perde uns 10 segundos.
+O caminho errado não tem saída. Dá para voltar, mas você perde uns 8 segundos.
 Deslize para os lados
 Virar no próximo cruzamento
 Deslize para cima ou para baixo
@@ -262,7 +296,18 @@ Todos correm na mesma estação. Uma tentativa por dia.
 Dias seguidos: {n}
 Próxima estação em {t}
 Reduzir enjoo
-Gráficos leves`,
+Gráficos leves
+Em pausa
+Continuar
+Veja um anúncio e volte ao desvio errado
+Desistir
+Novas tentativas: {n}
+Política de privacidade
+Configurações de anúncios
+Toque à esquerda ou à direita
+Desvie das pessoas (perto demais, você para)
+Botão de arrancada
+Segure para correr mais, até perder o fôlego`,
 de: `Sprint zum letzten Zug
 Start
 Spielanleitung
@@ -275,7 +320,7 @@ Sperren
 Betrieb für heute beendet
 Lies die Schilder über dir und erreiche in {s} Sekunden das Gleis des letzten Zugs.
 Blau heißt Gleise, Gelb heißt Ausgänge. Wer draußen landet, hat verloren.
-Der falsche Weg ist eine Sackgasse. Du kannst umkehren, verlierst aber etwa 10 Sekunden.
+Der falsche Weg ist eine Sackgasse. Du kannst umkehren, verlierst aber etwa 8 Sekunden.
 Nach links oder rechts wischen
 An der nächsten Kreuzung abbiegen
 Nach oben oder unten wischen
@@ -325,7 +370,18 @@ Alle laufen durch denselben Bahnhof. Ein Versuch pro Tag.
 Tage in Folge: {n}
 Nächster Bahnhof in {t}
 Übelkeit verringern
-Einfache Grafik`,
+Einfache Grafik
+Pause
+Weiter
+Werbung ansehen und an der falschen Abzweigung neu starten
+Aufgeben
+Neue Versuche: {n}
+Datenschutzerklärung
+Werbeeinstellungen
+Links oder rechts tippen
+Leuten ausweichen (zu nah bremst dich aus)
+Sprint-Taste
+Halten, um schneller zu laufen, bis dir die Luft ausgeht`,
 fr: `Vite, le dernier train !
 Jouer
 Comment jouer
@@ -338,7 +394,7 @@ Portillons
 Le service est terminé pour aujourd'hui
 Lis les panneaux et rejoins le quai du dernier train en {s} secondes.
 Bleu : les quais. Jaune : les sorties. Si tu sors, c'est fini.
-Un mauvais chemin mène à une impasse. Tu peux revenir, mais tu perds environ 10 secondes.
+Un mauvais chemin mène à une impasse. Tu peux revenir, mais tu perds environ 8 secondes.
 Glisse à gauche ou à droite
 Tourner au prochain croisement
 Glisse vers le haut ou le bas
@@ -388,7 +444,18 @@ Tout le monde court dans la même gare. Un essai par jour.
 Jours de suite : {n}
 Prochaine gare dans {t}
 Réduire le mal des écrans
-Graphismes légers`,
+Graphismes légers
+En pause
+Reprendre
+Regarder une pub pour revenir à la mauvaise bifurcation
+Abandonner
+Reprises : {n}
+Politique de confidentialité
+Paramètres des annonces
+Toucher à gauche ou à droite
+Éviter les passants (trop près, tu t’arrêtes)
+Bouton sprint
+Maintenir pour courir plus vite, jusqu’à perdre haleine`,
 it: `Corsa all'ultimo treno
 Inizia
 Come si gioca
@@ -401,7 +468,7 @@ Tornelli
 Il servizio di oggi è terminato
 Leggi i cartelli e raggiungi il binario dell'ultimo treno in {s} secondi.
 Blu: binari. Giallo: uscite. Se esci in strada, è finita.
-La strada sbagliata è un vicolo cieco. Puoi tornare indietro, ma perdi circa 10 secondi.
+La strada sbagliata è un vicolo cieco. Puoi tornare indietro, ma perdi circa 8 secondi.
 Scorri a sinistra o a destra
 Svolta al prossimo incrocio
 Scorri su o giù
@@ -451,7 +518,18 @@ Tutti corrono nella stessa stazione. Un tentativo al giorno.
 Giorni di fila: {n}
 Prossima stazione tra {t}
 Riduci la nausea
-Grafica leggera`,
+Grafica leggera
+In pausa
+Riprendi
+Guarda un annuncio e torna al bivio sbagliato
+Rinuncia
+Ripetizioni: {n}
+Informativa sulla privacy
+Impostazioni annunci
+Tocca a sinistra o a destra
+Schiva le persone (troppo vicino, ti fermi)
+Pulsante scatto
+Tieni premuto per correre di più, finché hai fiato`,
 ko: `막차를 향해 달려라
 시작
 게임 방법
@@ -464,7 +542,7 @@ ko: `막차를 향해 달려라
 오늘 운행이 종료되었습니다
 머리 위 안내판을 읽고 {s}초 안에 막차 승강장으로 뛰어드세요.
 파란색은 승강장, 노란색은 출구. 밖으로 나가면 끝입니다.
-길을 잘못 들면 막다른 길. 돌아올 수 있지만 약 10초를 잃습니다.
+길을 잘못 들면 막다른 길. 돌아올 수 있지만 약 8초를 잃습니다.
 좌우로 밀기
 다음 갈림길에서 돌기
 위아래로 밀기
@@ -514,7 +592,18 @@ ko: `막차를 향해 달려라
 연속 {n}일
 다음 역까지 {t}
 화면 멀미 줄이기
-가벼운 그래픽`,
+가벼운 그래픽
+일시정지
+계속하기
+광고를 보고 잘못 든 갈림길부터 다시 하기
+포기하기
+다시 하기 {n}번
+개인정보처리방침
+광고 설정
+왼쪽이나 오른쪽을 가볍게 탭
+행인을 피하기 (너무 가까우면 멈칫합니다)
+대시 버튼
+누르는 동안 빨리 달리기 (숨이 찰 때까지)`,
 'zh-Hant': `末班車衝刺
 開始
 玩法說明
@@ -527,7 +616,7 @@ ko: `막차를 향해 달려라
 今日營運已結束
 看懂頭上的指示牌，在{s}秒內衝進末班車的月台。
 藍色是月台，黃色是出口。一走到外面就結束。
-走錯路就是死路。可以折返，但會損失約10秒。
+走錯路就是死路。可以折返，但會損失約8秒。
 左右滑動
 在下一個岔路轉彎
 上下滑動
@@ -577,7 +666,18 @@ ko: `막차를 향해 달려라
 連續 {n} 天
 距離下一站 {t}
 減輕畫面暈眩
-輕量畫面`,
+輕量畫面
+暫停
+繼續
+觀看廣告，從走錯的岔路重來
+放棄
+重來 {n} 次
+隱私權政策
+廣告設定
+輕點左側或右側
+閃避行人（太靠近會停下腳步）
+衝刺按鈕
+按住時跑得更快（直到喘不過氣）`,
 id: `Kejar Kereta Terakhir
 Mulai
 Cara bermain
@@ -590,7 +690,7 @@ Gerbang tiket
 Layanan hari ini telah berakhir
 Baca papan petunjuk di atas dan capai peron kereta terakhir dalam {s} detik.
 Biru untuk peron, kuning untuk pintu keluar. Kalau sampai ke luar, permainan selesai.
-Salah jalan berarti jalan buntu. Bisa kembali, tetapi kehilangan sekitar 10 detik.
+Salah jalan berarti jalan buntu. Bisa kembali, tetapi kehilangan sekitar 8 detik.
 Geser ke kiri atau kanan
 Belok di persimpangan berikutnya
 Geser ke atas atau bawah
@@ -640,7 +740,18 @@ Semua orang berlari di stasiun yang sama. Sekali coba per hari.
 Hari berturut-turut: {n}
 Stasiun berikutnya dalam {t}
 Kurangi mabuk gerak
-Grafis ringan`,
+Grafis ringan
+Jeda
+Lanjutkan
+Tonton iklan untuk kembali ke belokan yang salah
+Menyerah
+Ulangan: {n}
+Kebijakan privasi
+Setelan iklan
+Ketuk kiri atau kanan
+Hindari orang (terlalu dekat, langkahmu terhenti)
+Tombol lari cepat
+Tahan untuk lari lebih cepat sampai kehabisan napas`,
 ru: `Успей на последний поезд
 Начать
 Как играть
@@ -653,7 +764,7 @@ ru: `Успей на последний поезд
 На сегодня движение закончено
 Читай указатели над головой и доберись до платформы последнего поезда за {s} секунд.
 Синий — платформы, жёлтый — выходы. Вышел на улицу — игра окончена.
-Неверный путь ведёт в тупик. Можно вернуться, но потеряешь около 10 секунд.
+Неверный путь ведёт в тупик. Можно вернуться, но потеряешь около 8 секунд.
 Проведи влево или вправо
 Повернуть на следующей развилке
 Проведи вверх или вниз
@@ -703,7 +814,18 @@ ru: `Успей на последний поезд
 Дней подряд: {n}
 Следующая станция через {t}
 Меньше укачивания
-Облегчённая графика`,
+Облегчённая графика
+Пауза
+Продолжить
+Посмотреть рекламу и вернуться к неверному повороту
+Сдаться
+Повторов: {n}
+Политика конфиденциальности
+Настройки рекламы
+Коснуться слева или справа
+Обойти прохожих (слишком близко — остановишься)
+Кнопка рывка
+Удерживай, чтобы бежать быстрее, пока хватает дыхания`,
 vi: `Chạy kịp chuyến tàu cuối
 Bắt đầu
 Cách chơi
@@ -716,7 +838,7 @@ Cổng soát vé
 Hôm nay đã ngừng chạy tàu
 Đọc biển chỉ dẫn trên đầu và tới sân ga của chuyến tàu cuối trong {s} giây.
 Xanh dương là sân ga, vàng là lối ra. Ra ngoài là thua.
-Đi nhầm sẽ gặp ngõ cụt. Bạn có thể quay lại nhưng mất khoảng 10 giây.
+Đi nhầm sẽ gặp ngõ cụt. Bạn có thể quay lại nhưng mất khoảng 8 giây.
 Vuốt sang trái hoặc phải
 Rẽ ở ngã rẽ tiếp theo
 Vuốt lên hoặc xuống
@@ -766,7 +888,18 @@ Mọi người chạy cùng một nhà ga. Mỗi ngày một lượt.
 Số ngày liên tiếp: {n}
 Nhà ga tiếp theo sau {t}
 Giảm chóng mặt
-Đồ họa nhẹ`,
+Đồ họa nhẹ
+Tạm dừng
+Tiếp tục
+Xem quảng cáo để quay lại ngã rẽ sai
+Bỏ cuộc
+Số lần làm lại: {n}
+Chính sách quyền riêng tư
+Cài đặt quảng cáo
+Chạm bên trái hoặc phải
+Tránh người đi đường (quá gần sẽ bị khựng lại)
+Nút tăng tốc
+Giữ để chạy nhanh hơn cho đến khi hụt hơi`,
 tr: `Son Trene Koş
 Başla
 Nasıl oynanır
@@ -779,7 +912,7 @@ Turnikeler
 Bugünkü seferler sona erdi
 Başının üstündeki tabelaları oku ve {s} saniye içinde son trenin peronuna ulaş.
 Mavi peron, sarı çıkış demek. Dışarı çıkarsan oyun biter.
-Yanlış yol çıkmaz sokaktır. Geri dönebilirsin ama yaklaşık 10 saniye kaybedersin.
+Yanlış yol çıkmaz sokaktır. Geri dönebilirsin ama yaklaşık 8 saniye kaybedersin.
 Sola veya sağa kaydır
 Sonraki kavşakta dön
 Yukarı veya aşağı kaydır
@@ -829,7 +962,18 @@ Herkes aynı istasyonda koşar. Günde tek deneme.
 Üst üste gün: {n}
 Sonraki istasyona {t}
 Baş dönmesini azalt
-Hafif grafikler`,
+Hafif grafikler
+Duraklatıldı
+Devam et
+Reklam izle, yanlış sapağa geri dön
+Vazgeç
+Tekrar: {n}
+Gizlilik politikası
+Reklam ayarları
+Sola veya sağa dokun
+İnsanlardan kaç (çok yaklaşırsan durursun)
+Depar düğmesi
+Nefesin bitene kadar hızlı koşmak için basılı tut`,
 th: `วิ่งให้ทันรถไฟเที่ยวสุดท้าย
 เริ่ม
 วิธีเล่น
@@ -842,7 +986,7 @@ th: `วิ่งให้ทันรถไฟเที่ยวสุดท้
 วันนี้หมดเวลาให้บริการแล้ว
 อ่านป้ายเหนือศีรษะ แล้วไปให้ถึงชานชาลารถไฟเที่ยวสุดท้ายภายใน {s} วินาที
 สีน้ำเงินคือชานชาลา สีเหลืองคือทางออก ถ้าออกไปข้างนอกเกมจบทันที
-ไปผิดทางจะเจอทางตัน ย้อนกลับได้แต่เสียเวลาราว 10 วินาที
+ไปผิดทางจะเจอทางตัน ย้อนกลับได้แต่เสียเวลาราว 8 วินาที
 ปัดซ้ายหรือขวา
 เลี้ยวที่ทางแยกถัดไป
 ปัดขึ้นหรือลง
@@ -892,7 +1036,18 @@ th: `วิ่งให้ทันรถไฟเที่ยวสุดท้
 ติดต่อกัน {n} วัน
 สถานีถัดไปในอีก {t}
 ลดอาการเวียนหัว
-กราฟิกแบบเบา`,
+กราฟิกแบบเบา
+หยุดชั่วคราว
+เล่นต่อ
+ดูโฆษณาเพื่อกลับไปยังทางแยกที่เลือกผิด
+ยอมแพ้
+เริ่มใหม่ {n} ครั้ง
+นโยบายความเป็นส่วนตัว
+การตั้งค่าโฆษณา
+แตะด้านซ้ายหรือขวา
+หลบผู้คน (ใกล้เกินไปจะชะงัก)
+ปุ่มพุ่งตัว
+กดค้างเพื่อวิ่งเร็วขึ้นจนกว่าจะหมดแรง`,
 ar: `الحق بالقطار الأخير
 ابدأ
 طريقة اللعب
@@ -905,7 +1060,7 @@ ar: `الحق بالقطار الأخير
 انتهت الخدمة لهذا اليوم
 اقرأ اللافتات فوق رأسك وابلغ رصيف القطار الأخير خلال {s} ثانية.
 الأزرق للأرصفة والأصفر للمخارج. إن خرجت إلى الشارع انتهت اللعبة.
-الطريق الخطأ مسدود. يمكنك العودة، لكنك تخسر نحو 10 ثوانٍ.
+الطريق الخطأ مسدود. يمكنك العودة، لكنك تخسر نحو 8 ثوانٍ.
 اسحب يمينًا أو يسارًا
 انعطف عند المفترق التالي
 اسحب لأعلى أو لأسفل
@@ -955,7 +1110,18 @@ ar: `الحق بالقطار الأخير
 أيام متتالية: {n}
 المحطة التالية بعد {t}
 تقليل دوار الحركة
-رسومات خفيفة`,
+رسومات خفيفة
+إيقاف مؤقت
+متابعة
+شاهد إعلانًا وعُد إلى المنعطف الخاطئ
+استسلام
+مرات الإعادة: {n}
+سياسة الخصوصية
+إعدادات الإعلانات
+انقر يسارًا أو يمينًا
+تفادَ المارة (إن اقتربت كثيرًا تتوقف)
+زر الانطلاق
+اضغط مطولًا لتركض أسرع حتى ينقطع نفسك`,
 hi: `आख़िरी ट्रेन की दौड़
 शुरू करें
 कैसे खेलें
@@ -968,7 +1134,7 @@ hi: `आख़िरी ट्रेन की दौड़
 आज की सेवा समाप्त हो गई है
 ऊपर लगे बोर्ड पढ़ें और {s} सेकंड में आख़िरी ट्रेन के प्लेटफ़ॉर्म तक पहुँचें।
 नीला यानी प्लेटफ़ॉर्म, पीला यानी निकास। बाहर निकले तो खेल ख़त्म।
-ग़लत रास्ता आगे बंद है। लौट सकते हैं, पर लगभग 10 सेकंड जाएँगे।
+ग़लत रास्ता आगे बंद है। लौट सकते हैं, पर लगभग 8 सेकंड जाएँगे।
 बाएँ या दाएँ स्वाइप करें
 अगले मोड़ पर मुड़ें
 ऊपर या नीचे स्वाइप करें
@@ -1018,7 +1184,18 @@ hi: `आख़िरी ट्रेन की दौड़
 लगातार दिन: {n}
 अगला स्टेशन {t} में
 चक्कर आना कम करें
-हल्के ग्राफ़िक्स`,
+हल्के ग्राफ़िक्स
+रुका हुआ
+जारी रखें
+विज्ञापन देखकर ग़लत मोड़ से फिर शुरू करें
+हार मानें
+दोबारा कोशिश: {n}
+गोपनीयता नीति
+विज्ञापन सेटिंग
+बाएँ या दाएँ टैप करें
+लोगों से बचें (बहुत पास जाने पर क़दम रुकते हैं)
+डैश बटन
+दबाए रखें और तेज़ दौड़ें, जब तक साँस न फूले`,
 bn: `শেষ ট্রেন ধরার দৌড়
 শুরু
 কীভাবে খেলবেন
@@ -1031,7 +1208,7 @@ bn: `শেষ ট্রেন ধরার দৌড়
 আজকের পরিষেবা শেষ
 মাথার উপরের সাইনবোর্ড পড়ে {s} সেকেন্ডের মধ্যে শেষ ট্রেনের প্ল্যাটফর্মে পৌঁছান।
 নীল মানে প্ল্যাটফর্ম, হলুদ মানে বাহির। বাইরে বেরোলেই খেলা শেষ।
-ভুল পথের শেষে রাস্তা বন্ধ। ফেরা যায়, তবে প্রায় 10 সেকেন্ড নষ্ট হয়।
+ভুল পথের শেষে রাস্তা বন্ধ। ফেরা যায়, তবে প্রায় 8 সেকেন্ড নষ্ট হয়।
 বামে বা ডানে সোয়াইপ করুন
 পরের মোড়ে ঘুরুন
 উপরে বা নিচে সোয়াইপ করুন
@@ -1081,7 +1258,18 @@ bn: `শেষ ট্রেন ধরার দৌড়
 টানা দিন: {n}
 পরের স্টেশন {t} পরে
 মাথা ঘোরা কমান
-হালকা গ্রাফিক্স`,
+হালকা গ্রাফিক্স
+বিরতি
+চালিয়ে যান
+বিজ্ঞাপন দেখে ভুল মোড় থেকে আবার শুরু করুন
+হাল ছাড়ুন
+আবার চেষ্টা: {n}
+গোপনীয়তা নীতি
+বিজ্ঞাপন সেটিংস
+বাঁয়ে বা ডানে ট্যাপ
+লোকজন এড়িয়ে চলুন (বেশি কাছে গেলে থেমে যাবেন)
+ড্যাশ বোতাম
+চেপে ধরে রাখলে জোরে দৌড়াবেন, দম ফুরানো পর্যন্ত`,
 ur: `آخری ٹرین کی دوڑ
 شروع کریں
 کھیلنے کا طریقہ
@@ -1094,7 +1282,7 @@ ur: `آخری ٹرین کی دوڑ
 آج کی سروس ختم ہو گئی ہے
 اوپر لگے بورڈ پڑھیں اور {s} سیکنڈ میں آخری ٹرین کے پلیٹ فارم تک پہنچیں۔
 نیلا یعنی پلیٹ فارم، پیلا یعنی باہر کا راستہ۔ باہر نکلے تو کھیل ختم۔
-غلط راستہ آگے سے بند ہے۔ واپس آ سکتے ہیں مگر تقریباً 10 سیکنڈ ضائع ہوں گے۔
+غلط راستہ آگے سے بند ہے۔ واپس آ سکتے ہیں مگر تقریباً 8 سیکنڈ ضائع ہوں گے۔
 بائیں یا دائیں سوائپ کریں
 اگلے موڑ پر مڑیں
 اوپر یا نیچے سوائپ کریں
@@ -1144,7 +1332,18 @@ ur: `آخری ٹرین کی دوڑ
 لگاتار دن: {n}
 اگلا اسٹیشن {t} میں
 چکر آنا کم کریں
-ہلکے گرافکس`,
+ہلکے گرافکس
+وقفہ
+جاری رکھیں
+اشتہار دیکھ کر غلط موڑ سے دوبارہ شروع کریں
+ہار مانیں
+دوبارہ کوشش: {n}
+رازداری کی پالیسی
+اشتہار کی ترتیبات
+بائیں یا دائیں تھپتھپائیں
+لوگوں سے بچیں (زیادہ قریب ہوں تو قدم رک جاتے ہیں)
+ڈیش بٹن
+دبائے رکھیں اور تیز دوڑیں، جب تک سانس نہ پھولے`,
 sw: `Kimbilia Treni ya Mwisho
 Anza
 Jinsi ya kucheza
@@ -1157,7 +1356,7 @@ Lango la tiketi
 Huduma ya leo imekwisha
 Soma vibao vilivyo juu na ufike kwenye jukwaa la treni ya mwisho ndani ya sekunde {s}.
 Bluu ni majukwaa, njano ni njia za kutoka. Ukitoka nje, mchezo umekwisha.
-Njia isiyo sahihi imefungwa mwishoni. Unaweza kurudi, lakini utapoteza sekunde 10 hivi.
+Njia isiyo sahihi imefungwa mwishoni. Unaweza kurudi, lakini utapoteza sekunde 8 hivi.
 Telezesha kushoto au kulia
 Pinda kwenye njia panda ijayo
 Telezesha juu au chini
@@ -1207,7 +1406,18 @@ Kila mtu anakimbia stesheni ileile. Jaribio moja kwa siku.
 Siku mfululizo: {n}
 Stesheni ijayo baada ya {t}
 Punguza kizunguzungu
-Michoro myepesi`,
+Michoro myepesi
+Imesitishwa
+Endelea
+Tazama tangazo urudi kwenye njia panda uliyokosea
+Kata tamaa
+Marudio: {n}
+Sera ya faragha
+Mipangilio ya matangazo
+Gusa kushoto au kulia
+Kwepa watu (ukikaribia sana utasimama)
+Kitufe cha mbio
+Shikilia ukimbie zaidi hadi upungukiwe na pumzi`,
 ta: `கடைசி ரயிலைப் பிடி
 தொடங்கு
 விளையாடும் முறை
@@ -1220,7 +1430,7 @@ ta: `கடைசி ரயிலைப் பிடி
 இன்றைய சேவை முடிந்தது
 தலைக்கு மேலுள்ள பலகைகளைப் படித்து, {s} வினாடிகளுக்குள் கடைசி ரயிலின் நடைமேடையை அடையுங்கள்.
 நீலம் நடைமேடை, மஞ்சள் வெளியேறும் வழி. வெளியே சென்றால் ஆட்டம் முடிந்தது.
-தவறான வழி முட்டுச்சந்து. திரும்பலாம், ஆனால் சுமார் 10 வினாடிகள் வீணாகும்.
+தவறான வழி முட்டுச்சந்து. திரும்பலாம், ஆனால் சுமார் 8 வினாடிகள் வீணாகும்.
 இடம் அல்லது வலம் தேய்க்கவும்
 அடுத்த சந்திப்பில் திரும்பவும்
 மேல் அல்லது கீழ் தேய்க்கவும்
@@ -1270,7 +1480,18 @@ ta: `கடைசி ரயிலைப் பிடி
 தொடர் நாட்கள்: {n}
 அடுத்த நிலையம் {t} இல்
 தலைச்சுற்றலைக் குறை
-எளிய வரைகலை`,
+எளிய வரைகலை
+இடைநிறுத்தம்
+தொடர்
+விளம்பரம் பார்த்து, தவறிய திருப்பத்திலிருந்து மீண்டும் ஓடு
+கைவிடு
+மறுமுயற்சிகள்: {n}
+தனியுரிமைக் கொள்கை
+விளம்பர அமைப்புகள்
+இடது அல்லது வலது தட்டு
+மக்களைத் தவிர் (மிக அருகில் சென்றால் நின்றுவிடுவாய்)
+வேக ஓட்டப் பொத்தான்
+மூச்சு வாங்கும் வரை, அழுத்திப் பிடித்து வேகமாக ஓடு`,
 };
 export const TABLE = {};
 for (const [code] of LANGS) {

@@ -132,10 +132,24 @@ export function buildStation(type = 0, seed = CONFIG.seed || 1 + Math.floor(Math
   const r = random(seed);
   for (let i = 0; i < 5000; i++) {
     const st = assemble(plan(r, TYPES[type]));
-    if (!overlaps(st).length) return Object.assign(st, { seed, index: type });
+    if (!overlaps(st).length) { addWalkers(st, random(seed ^ 0x5bd1e995)); return Object.assign(st, { seed, index: type }); }
   }
   throw new Error('station: no layout');
 }
+
+/** 通路のまん中を歩く人。横に3つ並べる幅のうち、必ず1つは空ける。同じ駅なら同じ場所にいる */
+function addWalkers(st, r) {
+  for (const e of st.edges) {
+    e.walkers = []; const A = st.nodes[e.a], B = st.nodes[e.b], lo = A.type === 'gate' ? 18 : 9, hi = e.len - (B.type === 'goal' ? 14 : 11), mid = (e.len - STAIR_RUN) / 2;
+    const zones = e.ya === e.yb ? [[lo, hi]] : [[lo, mid - 1], [mid + STAIR_RUN + 1, hi]]; // 階段の上には立たせない
+    for (const [a, b] of zones) for (let s = a + r.next() * 3; s <= b; s += CONFIG.walkerGap + r.next() * 3) {
+      const lanes = r.shuffle([-1, 0, 1]).slice(0, st.type.id === 'first' || r.next() < .5 ? 1 : 2);
+      for (const lane of lanes) e.walkers.push({ s, lane, dir: r.pick([-1, 0, 1]), look: r.int(5), lo: a, hi: b });
+    }
+  }
+}
+/** 歩いている人の、通路の中での位置（t=この通路に入ってからの秒数）。前後の人とは近づきすぎない */
+export const walkerAt = (w, t) => Math.min(w.hi, Math.max(w.lo, w.s + w.dir * Math.min(1.5, t * .7)));
 
 /** 改札からホームまでの最短の道（節の並び） */
 export function shortestPath(st) {

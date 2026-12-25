@@ -9,6 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="終電ダッシュ | Last Train Dash">
 <meta property="og:description" content="頼れるのは頭上の案内板だけ。Read the signs, catch the last train.">
+<link rel="canonical" href="https://techgymjp.github.io/shuden/"> <!-- @web-only -->
 <meta property="og:url" content="https://techgymjp.github.io/shuden/">
 <meta property="og:image" content="https://techgymjp.github.io/shuden/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -23,9 +24,11 @@
 <div id="lens"></div><div id="comfort"></div>
 <div id="hud" hidden>
   <div class="goal"><canvas id="goalBadge" width="96" height="96"></canvas><b id="goalNum"></b><span data-t="platform"></span></div>
+  <button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
   <div class="clock" id="clock"></div>
 </div>
 <svg id="pick" viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0 32V-30M-26 -6L0 -32L26 -6"/></svg>
+<button id="dash" hidden><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/><circle id="breath" cx="50" cy="50" r="45" pathLength="100"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l7 7-7 7M12 5l7 7-7 7"/></svg></button>
 <div id="toast" role="status"><strong></strong><p></p><canvas width="800" height="440"></canvas></div>
 <div id="shade"></div>
 
@@ -53,6 +56,7 @@
     <label class="switch"><span data-t="calm"></span><input type="checkbox" id="calm"></label>
     <label class="switch"><span data-t="light"></span><input type="checkbox" id="light"></label>
     <button id="howBack" class="main" data-t="back"></button>
+    <p id="about"><a id="privacy" target="_blank" rel="noopener" data-t="privacy"></a><button id="adset" class="quiet" data-t="adset" hidden></button><span id="version" dir="ltr"></span></p>
   </div>
 </section>
 
@@ -85,6 +89,23 @@
   <p id="briefTime"></p><p id="briefTip"></p>
 </section>
 
+<section id="paused" class="screen" hidden>
+  <div class="card">
+    <h2 data-t="paused"></h2>
+    <button id="resume" class="main" data-t="resume"></button>
+    <button id="quit" data-t="toTitle"></button>
+  </div>
+</section>
+
+<section id="offer" class="screen" hidden>
+  <div class="card">
+    <h2 id="oHead"></h2>
+    <button id="retry" class="main"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM10 9l5 3-5 3z"/></svg><span data-t="retry"></span></button>
+    <button id="giveUp" class="quiet" data-t="giveUp"></button>
+    <div id="oTime"><i></i></div>
+  </div>
+</section>
+
 <section id="result" class="screen" hidden>
   <div class="card">
     <p id="rName"></p>
@@ -100,6 +121,8 @@
     <small data-t="walk"></small>
   </div>
 </section>
+<script src="js/ads-config.js"></script>
+<script src="js/build-info.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

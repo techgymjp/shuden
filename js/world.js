@@ -3,7 +3,7 @@
 // 影の描画や二重の描画をしないので、スマホでも軽い。
 import * as THREE from '../lib/three.module.min.js';
 import { CONFIG } from './config.js';
-import { DIRS, STAIR_RUN, LINES, floorY, other, heading, signModel } from './station.js';
+import { DIRS, STAIR_RUN, LINES, floorY, other, heading, signModel, walkerAt } from './station.js';
 import { drawSign, drawPlate, drawExit } from './sign.js';
 import { floorTexture, wallTexture, decoTexture, decoUV, trainTexture, trainUV, facadeTexture, glowTexture } from './textures.js';
 import { buildPerson, rbox } from './people.js';
@@ -152,8 +152,6 @@ export function buildWorld(st, mobile) {
             P.quad([at(r, x, Math.min(lo, hi)), at(r, X, Math.min(lo, hi)), at(r, X, Math.max(lo, hi)), at(r, x, Math.max(lo, hi))], '#8b8f8d', [fx(x) * .62, fx(X) * .62, fx(X), fx(x)]); }
           P.quad([at(near, -W + .3, y + .006), at(nose, -W + .3, y + .006), at(nose, W - .3, y + .006), at(near, W - .3, y + .006)], '#4e5250');
         }
-        for (const x of [-1.5, 1.5]) { rod(a, b, x, .9, .032, '#c9cfd2'); rod(a, b, x, .55, .02, '#b3babd');
-        for (let j = 0; j <= 5; j++) { const s = a + (b - a) * j / 5; put(TUBE, P, '#b9c0c3', s, x, floorY(e, s) + .45, .024, .9, .024); } }
       }
     }
     for (let s = s0 + 3; s < s1 - 1.5; s += LAMP) { // 照明と柱
@@ -295,6 +293,21 @@ export function buildWorld(st, mobile) {
     const who = buildPerson(e.id + i * 2, mobile); chunks['e' + e.id].add(who.root);
     people.push({ e, who, s: 8 + ((e.id * 7 + i * 11) % Math.max(1, e.len - 18)), side: (e.id + i) % 2 ? 1 : -1, off: 1.9, dir: (e.id + i) % 3 ? -1 : 1, ph: i * 2 + e.id });
   }
+  // 通路のまん中を歩く人。走る人がよける相手なので、軽い表示でも消さない
+  const walkers = st.edges.flatMap(e => e.walkers.map((w, i) => {
+    const who = buildPerson(w.look, mobile); who.root.visible = false; scene.add(who.root); return { e, w, who, ph: i * 1.7, aside: 0 };
+  }));
+  /** t=今の通路に入ってからの秒数。近くの人だけを描く */
+  function updateWalkers(dt, edge, t, px, pz) {
+    for (const p of walkers) {
+      const { e, w } = p, here = e === edge, s = walkerAt(w, here ? t : 0), A = st.nodes[e.a], [dx, dz] = DIRS[e.dir];
+      p.aside += ((w.gone ? 1 : 0) - p.aside) * Math.min(1, dt * 9); // ぶつかりそうになった人は、自分から道をあける
+      const x0 = w.lane * CONFIG.lane, side = x0 + (((w.lane || 1) * 2.35) - x0) * p.aside, x = A.x + dx * s - dz * side, z = A.z + dz * s + dx * side;
+      p.who.root.visible = chunks['e' + e.id].visible && (x - px) ** 2 + (z - pz) ** 2 < 3000; if (!p.who.root.visible) continue;
+      const moving = here && w.dir && t * .7 < 1.5 || p.aside > .02 && p.aside < .95;
+      p.who.root.position.set(x, floorY(e, s), z); p.who.root.rotation.y = yawOf(e.dir) + (w.dir > 0 ? 0 : w.dir < 0 ? Math.PI : (p.e.id + w.look) % 2 * Math.PI); p.who.step(moving ? t * 5.4 + p.ph : 0);
+    }
+  }
   let crowd = true;
   const showPeople = on => { crowd = on; for (const p of people) p.who.root.visible = on; };
   function updatePeople(dt, time, px, pz) {
@@ -324,11 +337,11 @@ export function buildWorld(st, mobile) {
   const clearView = c => { for (const b of boards) b.board.visible = (b.x - c.x) * b.dx + (b.z - c.z) * b.dz > 3.2; };
   /** 次の駅を作る前に、この駅のぶんのメモリを返す */
   function dispose() {
-    const keep = new Set(Object.values(mats)); people.forEach(p => p.who.root.removeFromParent());
+    const keep = new Set(Object.values(mats)); [...people, ...walkers].forEach(p => p.who.root.removeFromParent());
     scene.traverse(o => { if (!o.isMesh || o.userData.runner) return; o.geometry.dispose(); if (!keep.has(o.material)) o.material.dispose(); });
     for (const x of textures) { x.dispose(); x.image.width = x.image.height = 0; }
   }
-  return { scene, show, setDoors, moveTrain, showPeople, updatePeople, textures, redraw, chunks, clearView, dispose };
+  return { scene, show, setDoors, moveTrain, showPeople, updatePeople, updateWalkers, textures, redraw, chunks, clearView, dispose };
 }
 
 /** 夜の街。背中を向けた先で、駅のシャッターが下りる */

@@ -1,0 +1,8 @@
+{
+  "appId": "jp.techgym.shuden",
+  "appName": "終電ダッシュ",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#101c3d"
+  }
+}

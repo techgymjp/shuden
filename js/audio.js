@@ -29,6 +29,7 @@ const RECIPES = [
   () => make('win', 1.8, chime([523, 659, 784, 1047], 0.13, 3.2)),
   () => make('lose', 1.6, chime([392, 330, 262], 0.24, 3)),
   () => make('bell', 1.2, t => { const k = t * 18 % 1, f = t * 18 % 2 < 1 ? 1180 : 940; return (tone(f, t) + .5 * tone(f * 2.76, t) + .25 * tone(f * 5.4, t)) * Math.exp(-k * 1.6) * .16; }), // 1.2秒でつなぎ目なく回る
+  () => make('oops', .3, (t, p) => (l(rnd()) * 5 + tone(320 - p * 140, t) * .3) * (1 - p) ** 2),
   () => make('tick', .06, t => tone(1500, t) * Math.exp(-t * 90) * .4),
   () => make('go', 0.8, chime([659, 880], 0.14, 6)),
   () => { const l = lowpass(0.02); make('leave', 3.2, (t, p) => (l(rnd()) * 5 + (tone(110 + p * 90, t * (1 + p)) + .4 * tone(330 + p * 270, t * (1 + p))) * .09) * Math.sin(Math.PI * Math.min(1, p * 1.05))); },
@@ -53,7 +54,7 @@ export async function loadAudio(progress) {
   } catch { ctx = null; }
 }
 /** 指を離した瞬間に呼ぶ（ブラウザは操作があるまで音を出せない） */
-export function unlock() { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); }
+export function unlock() { if (ctx && !holds.size && ctx.state !== 'running') ctx.resume().catch(() => {}); }
 export function setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : 0.8; }
 export function play(name, vol = 1, rate = 1) {
   if (!ctx || muted || !buf[name] || ctx.state !== 'running') return;
@@ -70,6 +71,10 @@ export function loop(name, vol) {
 export function loopVolume(name, v) { const g = loops[name]?.gainNode; if (g) g.gain.setTargetAtTime(v, ctx.currentTime, .15); }
 export function stopLoop(name) { loops[name]?.stop(); delete loops[name]; }
 document.addEventListener('visibilitychange', () => {
-  if (!ctx) return;
-  if (document.hidden) ctx.suspend().catch(() => {}); else ctx.resume().catch(() => {});
-});
+  hold('hidden', document.hidden); });
+const holds = new Set();
+/** 音を止めておく理由（広告、ひと休み、別のアプリ）が1つでもあれば止める */
+export function hold(why, on) {
+  if (on) holds.add(why); else holds.delete(why);
+  if (ctx) (holds.size ? ctx.suspend() : ctx.resume()).catch(() => {});
+}

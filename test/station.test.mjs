@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildStation, choices, signModel, correctKey, other, reachable, floorY, overlaps, shortestPath, TYPES, DIRS } from '../js/station.js';
+import { buildStation, choices, signModel, correctKey, other, reachable, floorY, overlaps, shortestPath, TYPES, DIRS, walkerAt } from '../js/station.js';
 import { CONFIG } from '../js/config.js';
 import { dayKey, shift, stationOf, streak, untilNext } from '../js/daily.js';
 import { LANGS, KEYS, TABLE } from '../js/i18n.js';
@@ -100,6 +100,19 @@ test('道どうしは90度以上離れている', every(st => {
   for (const n of Object.values(st.nodes)) { if (n.type !== 'junction') continue;
     const d = n.links.map(e => (e.a === n.id ? e.dir : (e.dir + 4) % 8)).sort((a, b) => a - b);
     d.forEach((x, i) => assert.ok(((d[(i + 1) % d.length] - x + 8) % 8) >= 2)); }
+}));
+
+test('通行人：横に必ず空きがあり、よけるだけの間がある', every(st => {
+  let n = 0;
+  for (const e of st.edges) {
+    const rows = [...new Set(e.walkers.map(w => w.s))].sort((a, b) => a - b); n += e.walkers.length;
+    rows.forEach((s, i) => {
+      const lanes = e.walkers.filter(w => w.s === s).map(w => w.lane); assert.ok(new Set(lanes).size === lanes.length && lanes.length <= 2, `e${e.id}`);
+      if (i) assert.ok(s - rows[i - 1] >= 10, `e${e.id} 間 ${s - rows[i - 1]}`);
+      for (const w of e.walkers) for (const t of [0, 5, 60]) { const p = walkerAt(w, t); assert.ok(p >= 9 && p <= e.len - 11); assert.ok(e.ya === e.yb || Math.abs(p - e.len / 2) >= 8 - 1e-9, `階段の上 ${p}`); }
+    });
+  }
+  assert.ok(n >= 8, `${n}人`);
 }));
 
 test('今日の駅：日付だけで決まり、毎日ちがい、種類は5日で一回りする', () => {
