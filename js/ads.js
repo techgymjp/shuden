@@ -10,8 +10,8 @@ export const Ads = (() => {
         rewarded: 'ca-app-pub-3940256099942544/5224354917',
         banner: 'ca-app-pub-3940256099942544/9214589741',
       },
-      // AdMob に登録したら、もらった ID を入れる。空の種類は本番では出さない
-      production: { interstitial: 'ca-app-pub-6411535997477460/7377248240', rewarded: '', banner: 'ca-app-pub-6411535997477460/8807034934' },
+      // AdMob の「終電ダッシュ」（Android）。空にした種類は本番では出さない
+      production: { interstitial: 'ca-app-pub-6411535997477460/7377248240', rewarded: 'ca-app-pub-6411535997477460/4484646543', banner: 'ca-app-pub-6411535997477460/8807034934' },
     },
   };
   const RETRY_MS = 20000;      // 読み込みに失敗したら少し待って再挑戦する
