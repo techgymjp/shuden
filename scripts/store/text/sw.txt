@@ -1,0 +1,58 @@
+Kimbilia Treni ya Mwisho: Mbio
+Kimbia ndani ya stesheni ya chini ya ardhi, soma vibao, wahi treni ya mwisho
+Soma vibao kisha kimbia
+Kwepa watu, ongeza mbio
+Fuata alama za majengo
+Sekunde 45 hadi treni ya mwisho
+Ukitoka nje, mchezo umeisha
+Tazama njia uliyopita
+Toleo la kwanza. Soma vibao na uwahi treni ya mwisho!
+---
+Treni ya mwisho inaondoka baada ya sekunde 45, na unaweza kuamini vibao vilivyo juu ya kichwa chako tu.
+"Kimbilia Treni ya Mwisho" ni mchezo wa kukimbia wa 3D ndani ya stesheni ya chini ya ardhi iliyojengwa kama mzingile. Kimbia, soma, chagua njia, kisha panda kabla milango haijafungwa. Mzunguko mmoja huchukua kama dakika moja.
+
+{hGoal}
+{hColor}
+{hWrong}
+
+■ MCHEZO WA KUKIMBIA UNAOSHINDWA KWA MACHO
+Mhusika wako hukimbia mwenyewe bila kusimama. Kazi yako ni kusoma na kuamua. Rangi, namba, maumbo, majukwaa na mishale huja kwa kasi, na hakuna muda wa kusoma kila kitu. Tafuta alama moja tu unayoihitaji, kisha nenda kushoto, kulia, moja kwa moja au kwenye ngazi. Vibao havidanganyi kamwe: ukipotea, jibu lilikuwa pale pale.
+
+■ JINSI YA KUCHEZA
+{how}
+Kutelezesha na kugusa tu kwenye skrini ya wima, rahisi kucheza kwa mkono mmoja.
+
+■ STESHENI TANO, MIZINGILE MITANO
+{stations}
+Njia na vibao hubadilika kila unapocheza, kwa hiyo kukariri njia hakutakusaidia.
+
+■ KWEPA WATU NA ONGEZA MBIO
+Usiku sana njia hujaa watu wanaorudi nyumbani. Ukiwakaribia sana unapoteza muda wa thamani, kwa hiyo pita kwenye nafasi zilizo wazi. Shikilia kitufe cha mbio ili uende kasi zaidi, lakini utakuwa na muda mfupi wa kusoma na pumzi itaisha haraka. Utaitumia kwenye njia ndefu, au utaiweka kwa ajili ya ngazi za mwisho?
+
+■ CHANGAMOTO YA KILA SIKU
+Katika "{daily}", watu wote hukimbia katika stesheni ileile kwa tarehe ileile. Una nafasi moja tu. Cheza siku nyingi mfululizo, shiriki matokeo yako na ulinganishe muda na marafiki.
+
+■ NJIA YAKO KWENYE RAMANI
+Baada ya kila mzunguko, ramani huchora njia uliyopita kando ya njia fupi zaidi. Tafuta kona iliyokufanya ukose treni, kisha jaribu tena.
+
+■ KWA WANAOPENDA
+• Michezo ya treni na stesheni
+• Michezo ya mzingile na ya kutoroka
+• Michezo ya kukimbia, parkour na vitendo
+• Mafumbo ya haraka yanayofundisha akili, umakini na kumbukumbu
+• Michezo mifupi bila intaneti wakati wa safari au mapumziko
+
+■ RAHA YA KUCHEZA
+• Njia za treni hutofautishwa kwa namba na umbo, si rangi pekee
+• Mipangilio ya "{calm}" na "{light}"
+• Unaweza kuzima sauti na mtikisiko wa skrini
+• Lugha 20, pamoja na maandishi ya vibao vya stesheni
+
+■ MASWALI
+Je, unaweza kucheza bila intaneti? Ndiyo. Stesheni zote tano na stesheni ya leo hufanya kazi bila mtandao. Matangazo yanahitaji mtandao.
+Je, nahitaji akaunti? Hapana. Fungua mchezo na uanze kukimbia.
+Je, unatisha? Hapana. Hakuna vitisho wala ukatili, ni saa tu inayokimbia.
+Nikishindwa je? Wakati mwingine unaweza kutazama tangazo ili kurudi kwenye njia panda uliyokosea, hadi mara tatu kwa mzunguko.
+
+Stesheni na njia zote ni za kubuni. Je, utafika nyumbani usiku huu?
+{walk}.

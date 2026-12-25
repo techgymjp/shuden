@@ -1,0 +1,58 @@
+Last Train Dash: Station Maze
+Run through a subway maze, read the signs, dodge the crowd, catch the last train
+Read the signs and run
+Dodge the crowd, then dash
+Follow the building marks
+45 seconds to the last train
+One wrong exit and it's over
+See every turn you took
+First release. Read the signs and catch the last train!
+---
+The last train leaves in 45 seconds, and the only thing you can trust is the sign above your head.
+Last Train Dash is a 3D running game set in a subway station built like a maze. Run, read, choose a passage and jump aboard before the doors close. Each run takes about a minute.
+
+{hGoal}
+{hColor}
+{hWrong}
+
+■ A RUNNER YOU PLAY WITH YOUR EYES
+Your runner never stops on their own. Your job is to read and decide. Line colors, numbers, shapes, platforms and arrows come at you fast, and there is no time to read them all. Find the one mark you need, then go left, right, straight ahead or down the stairs. The signs never lie: when you get lost, the answer was right there.
+
+■ HOW TO PLAY
+{how}
+Simple swipes and taps, portrait screen, easy to play with one hand.
+
+■ FIVE STATIONS, FIVE KINDS OF MAZE
+{stations}
+Passages and signs change from run to run, so you can't just memorize the way.
+
+■ DODGE AND DASH
+Late at night the corridors are full of people heading home. Get too close and you lose precious time, so slip through the gaps. Hold the dash button to sprint, but you will have less time to read, and your breath runs out quickly. Spend it on a long corridor, or save it for the final stairs?
+
+■ A DAILY CHALLENGE
+In {daily}, players everywhere run the same station on the same date. You get one try. Build a streak, share your result and compare times with friends.
+
+■ YOUR ROUTE ON A MAP
+After every run, a map draws the path you took next to the shortest one. Spot the turn that cost you the train, then run again.
+
+■ MADE FOR FANS OF
+• Train, metro and subway games
+• Maze, labyrinth and escape games
+• Endless runner and parkour style action
+• Quick puzzle and brain training games that test reflexes, focus and memory
+• Short offline games for a commute or a coffee break
+
+■ COMFORT OPTIONS
+• Lines differ by number and shape, not only by color
+• "{calm}" and "{light}" settings
+• Sound and screen shake can be turned off
+• 20 languages, including the text on the station signs
+
+■ QUESTIONS
+Can I play without internet? Yes. All five stations and the daily station work offline. Ads need a connection.
+Do I need an account? No. Open the game and start running.
+Is it scary? No. There is no horror and no violence, only a clock.
+What if I fail? You can sometimes watch an ad to return to the junction you got wrong, up to three times per run.
+
+Every station and line in the game is fictional. Will you make it home tonight?
+{walk}.

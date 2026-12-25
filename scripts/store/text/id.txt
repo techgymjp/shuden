@@ -1,0 +1,58 @@
+Kejar Kereta Terakhir: Stasiun
+Lari di labirin stasiun bawah tanah, baca papan, hindari orang, kejar kereta
+Baca papan petunjuk dan lari
+Hindari orang, lalu melesat
+Ikuti lambang gedungmu
+45 detik menuju kereta terakhir
+Salah keluar, permainan selesai
+Lihat lagi jalur larimu
+Rilis pertama. Baca papan petunjuk dan kejar kereta terakhir!
+---
+Kereta terakhir berangkat 45 detik lagi, dan hanya papan petunjuk di atas kepala yang bisa kamu percaya.
+"Kejar Kereta Terakhir" adalah game lari 3D di stasiun bawah tanah yang rumit seperti labirin. Lari, baca, pilih lorong, lalu naik sebelum pintu tertutup. Satu putaran hanya sekitar satu menit.
+
+{hGoal}
+{hColor}
+{hWrong}
+
+■ GAME LARI YANG DIMENANGKAN DENGAN MEMBACA
+Pelarimu terus berlari sendiri. Tugasmu membaca dan memutuskan. Warna, nomor, bentuk, peron, dan panah datang dengan cepat, dan tidak ada waktu untuk membaca semuanya. Temukan satu tanda yang kamu butuhkan, lalu pilih kiri, kanan, lurus, atau tangga. Papan tidak pernah berbohong: kalau tersesat, jawabannya memang ada di sana.
+
+■ CARA BERMAIN
+{how}
+Cukup geser dan ketuk di layar tegak, mudah dimainkan dengan satu tangan.
+
+■ LIMA STASIUN, LIMA LABIRIN
+{stations}
+Lorong dan papan berubah setiap kali bermain, jadi menghafal jalan tidak akan membantu.
+
+■ MENGHINDAR DAN MELESAT
+Menjelang larut malam, lorong penuh dengan orang yang hendak pulang. Terlalu dekat berarti kehilangan waktu berharga, jadi menyelinaplah di sela-selanya. Tahan tombol lari cepat untuk melesat, tetapi waktu membaca jadi lebih singkat dan napasmu cepat habis. Pakai di lorong panjang, atau simpan untuk tangga terakhir?
+
+■ TANTANGAN SETIAP HARI
+Di "{daily}", semua orang berlari di stasiun yang sama pada tanggal yang sama. Kesempatannya hanya sekali. Bermainlah beberapa hari berturut-turut, bagikan hasilmu, dan bandingkan waktunya dengan teman.
+
+■ JALURMU DI PETA
+Setelah berlari, peta menggambar jalur yang kamu lewati di samping jalur terpendek. Temukan belokan yang membuatmu ketinggalan kereta, lalu coba lagi.
+
+■ COCOK UNTUK PENGGEMAR
+• Game kereta, MRT, dan stasiun
+• Game labirin dan game melarikan diri
+• Game lari, parkour, dan aksi
+• Teka-teki cepat untuk mengasah otak, refleks, dan daya ingat
+• Game singkat offline untuk di perjalanan atau saat istirahat
+
+■ NYAMAN DIMAINKAN
+• Jalur dibedakan dengan nomor dan bentuk, bukan hanya warna
+• Pengaturan "{calm}" dan "{light}"
+• Suara dan getaran layar bisa dimatikan
+• 20 bahasa, termasuk tulisan di papan stasiun
+
+■ PERTANYAAN
+Bisa dimainkan tanpa internet? Bisa. Kelima stasiun dan stasiun harian berjalan offline. Iklan memerlukan koneksi.
+Perlu membuat akun? Tidak. Buka game dan langsung lari.
+Apakah menakutkan? Tidak. Tidak ada horor atau kekerasan, hanya jam yang terus berjalan.
+Bagaimana kalau gagal? Kadang kamu bisa menonton iklan untuk kembali ke persimpangan yang salah, paling banyak tiga kali per putaran.
+
+Semua stasiun dan jalur di game ini fiktif. Bisakah kamu pulang malam ini?
+{walk}.

@@ -1,0 +1,58 @@
+Vite, le dernier train ! Métro
+Cours dans un métro labyrinthe, lis les panneaux et attrape le dernier train
+Lis les panneaux et cours
+Évite la foule, puis sprinte
+Suis les symboles des tours
+45 secondes avant le dernier train
+Une mauvaise sortie et c'est fini
+Revois tout ton parcours
+Première version. Lis les panneaux et attrape le dernier train !
+---
+Le dernier train part dans 45 secondes, et tu ne peux compter que sur les panneaux au-dessus de ta tête.
+« Vite, le dernier train ! » est un jeu de course à pied en 3D dans une station de métro construite comme un labyrinthe. Cours, lis, choisis un couloir et monte avant la fermeture des portes. Une partie dure environ une minute.
+
+{hGoal}
+{hColor}
+{hWrong}
+
+■ UN JEU DE COURSE QUI SE GAGNE EN LISANT
+Ton personnage court tout seul. Toi, tu lis et tu décides. Couleurs, numéros, formes, quais et flèches arrivent vite, et tu n'as pas le temps de tout lire. Repère le seul signe utile, puis va à gauche, à droite, tout droit ou dans l'escalier. Les panneaux ne mentent jamais : si tu te perds, la réponse était là.
+
+■ COMMENT JOUER
+{how}
+Des gestes simples, un écran vertical, une seule main suffit.
+
+■ CINQ GARES, CINQ LABYRINTHES
+{stations}
+Les couloirs et les panneaux changent à chaque partie : apprendre le chemin par cœur ne sert à rien.
+
+■ ESQUIVE ET SPRINT
+Tard le soir, les couloirs sont pleins de gens qui rentrent chez eux. Trop près, tu perds un temps précieux. Le bouton sprint te fait filer, mais il te reste moins de temps pour lire et tu perds vite haleine. L'utiliser dans un long couloir, ou le garder pour le dernier escalier ?
+
+■ UN DÉFI PAR JOUR
+Dans « {daily} », tout le monde court dans la même gare à la même date. Tu n'as qu'un essai. Enchaîne les jours, partage ton résultat et compare ton temps avec tes amis.
+
+■ TON PARCOURS SUR UNE CARTE
+Après chaque partie, une carte trace ton chemin à côté du plus court. Trouve le virage qui t'a fait rater le train, puis recommence.
+
+■ POUR CEUX QUI AIMENT
+• Les jeux de train, de métro et de gare
+• Les jeux de labyrinthe et d'évasion
+• La course, le parkour et l'action
+• Les casse-tête rapides qui font travailler le cerveau, les réflexes et la mémoire
+• Les petits jeux hors ligne pour le trajet ou la pause
+
+■ UN JEU CONFORTABLE
+• Les lignes se distinguent par leur numéro et leur forme, pas seulement par la couleur
+• Options « {calm} » et « {light} »
+• Le son et les secousses de l'image peuvent être coupés
+• 20 langues, jusque sur les panneaux de la gare
+
+■ QUESTIONS
+Peut-on jouer sans internet ? Oui, les cinq gares et la gare du jour fonctionnent hors ligne. Les publicités ont besoin d'une connexion.
+Faut-il un compte ? Non, ouvre le jeu et cours.
+Est-ce effrayant ? Non, ni horreur ni violence, juste une horloge.
+Et si j'échoue ? Une publicité permet parfois de revenir à l'embranchement manqué, jusqu'à trois fois par partie.
+
+Toutes les gares et les lignes sont imaginaires. Rentreras-tu chez toi ce soir ?
+{walk}.

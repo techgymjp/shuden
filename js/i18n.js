@@ -311,7 +311,7 @@ Toque à esquerda ou à direita
 Desvie das pessoas (perto demais, você para)
 Botão de arrancada
 Segure para correr mais, até perder o fôlego
-ARRANQUE`,
+CORRER`,
 de: `Sprint zum letzten Zug
 Start
 Spielanleitung

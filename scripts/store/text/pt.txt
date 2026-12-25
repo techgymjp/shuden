@@ -1,0 +1,58 @@
+Corra para o Último Trem 3D
+Corra pelo labirinto do metrô, leia as placas, desvie das pessoas e pegue o trem
+Leia as placas e corra
+Desvie das pessoas e acelere
+Siga os símbolos dos prédios
+45 segundos até o último trem
+Uma saída errada e acabou
+Veja por onde você passou
+Primeira versão. Leia as placas e pegue o último trem!
+---
+O último trem parte em 45 segundos, e você só pode confiar nas placas acima da sua cabeça.
+"Corra para o Último Trem" é um jogo de corrida a pé em 3D dentro de uma estação de metrô que mais parece um labirinto. Corra, leia, escolha um corredor e embarque antes que as portas fechem. Cada partida leva cerca de um minuto.
+
+{hGoal}
+{hColor}
+{hWrong}
+
+■ UM JOGO DE CORRER QUE SE VENCE LENDO
+Seu personagem corre sozinho. Você lê e decide. Cores, números, formas, plataformas e setas chegam rápido, e não dá tempo de ler tudo. Ache o único sinal de que precisa e vá para a esquerda, para a direita, em frente ou pela escada. As placas nunca mentem: se você se perdeu, a resposta estava lá.
+
+■ COMO JOGAR
+{how}
+Gestos simples, tela vertical e partidas para jogar com uma mão só.
+
+■ CINCO ESTAÇÕES, CINCO LABIRINTOS
+{stations}
+Os corredores e as placas mudam a cada partida, então não adianta decorar o caminho.
+
+■ DESVIE E ACELERE
+No fim da noite, os corredores ficam cheios de gente voltando para casa. Chegue perto demais e você perde segundos preciosos. Segure o botão de arrancada para correr mais, mas sobra menos tempo para ler e o fôlego acaba logo. Usar no corredor comprido ou guardar para a última escada?
+
+■ UM DESAFIO POR DIA
+Em "{daily}", todos correm pela mesma estação na mesma data. É só uma tentativa. Jogue dias seguidos, compartilhe o resultado e compare o tempo com os amigos.
+
+■ SEU TRAJETO NO MAPA
+No fim da partida, um mapa mostra o caminho que você fez ao lado do mais curto. Descubra a curva que custou o trem e tente de novo.
+
+■ PARA QUEM GOSTA DE
+• Jogos de trem, metrô e estação
+• Jogos de labirinto e de fuga
+• Corrida, parkour e ação
+• Quebra-cabeças rápidos que exercitam a mente, os reflexos e a memória
+• Jogos curtos offline para a viagem ou uma pausa
+
+■ FEITO PARA JOGAR COM CONFORTO
+• As linhas se diferenciam por número e forma, não só pela cor
+• Opções "{calm}" e "{light}"
+• Dá para desligar o som e o tremor da tela
+• 20 idiomas, inclusive nas placas da estação
+
+■ PERGUNTAS
+Dá para jogar sem internet? Sim, as cinco estações e a estação do dia funcionam offline. Os anúncios precisam de conexão.
+Preciso criar conta? Não, é só abrir e correr.
+O jogo assusta? Não, não há terror nem violência, só um relógio.
+E se eu errar? Às vezes você pode ver um anúncio para voltar à bifurcação em que errou, até três vezes por partida.
+
+Todas as estações e linhas são fictícias. Será que você chega em casa hoje?
+{walk}.

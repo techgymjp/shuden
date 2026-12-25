@@ -1,0 +1,58 @@
+Corsa all'ultimo treno: Metro
+Corri in un labirinto della metro, leggi i cartelli e prendi l'ultimo treno
+Leggi i cartelli e corri
+Schiva la gente e scatta
+Segui i simboli degli edifici
+45 secondi all'ultimo treno
+Un'uscita sbagliata ed è finita
+Rivedi tutta la tua strada
+Prima versione. Leggi i cartelli e prendi l'ultimo treno!
+---
+L'ultimo treno parte tra 45 secondi e puoi fidarti solo dei cartelli sopra la tua testa.
+"Corsa all'ultimo treno" è un gioco di corsa in 3D dentro una stazione della metropolitana fatta come un labirinto. Corri, leggi, scegli un corridoio e sali prima che le porte si chiudano. Una partita dura circa un minuto.
+
+{hGoal}
+{hColor}
+{hWrong}
+
+■ UN GIOCO DI CORSA CHE SI VINCE LEGGENDO
+Il tuo personaggio corre da solo. A te tocca leggere e decidere. Colori, numeri, forme, binari e frecce arrivano in fretta e non c'è tempo per leggere tutto. Trova l'unico segno che ti serve e vai a sinistra, a destra, dritto o per le scale. I cartelli non mentono mai: se ti perdi, la risposta era lì.
+
+■ COME SI GIOCA
+{how}
+Gesti semplici, schermo verticale, basta una mano.
+
+■ CINQUE STAZIONI, CINQUE LABIRINTI
+{stations}
+Corridoi e cartelli cambiano a ogni partita: imparare la strada a memoria non serve.
+
+■ SCHIVA E SCATTA
+A tarda sera i corridoi sono pieni di gente che torna a casa. Se ti avvicini troppo, perdi tempo prezioso. Tieni premuto il pulsante scatto per andare più veloce, ma avrai meno tempo per leggere e il fiato finisce presto. Lo usi in un corridoio lungo o lo tieni per l'ultima scala?
+
+■ UNA SFIDA AL GIORNO
+In "{daily}" tutti corrono nella stessa stazione nella stessa data. Hai un solo tentativo. Gioca più giorni di fila, condividi il risultato e confronta il tuo tempo con gli amici.
+
+■ IL TUO PERCORSO SULLA MAPPA
+Dopo ogni partita una mappa disegna la tua strada accanto a quella più breve. Trova la svolta che ti ha fatto perdere il treno e riprova.
+
+■ PER CHI AMA
+• I giochi di treni, metropolitane e stazioni
+• I giochi di labirinti e di fuga
+• La corsa, il parkour e l'azione
+• I rompicapi veloci che allenano la mente, i riflessi e la memoria
+• I giochi brevi offline per il viaggio o la pausa
+
+■ COMODO PER TUTTI
+• Le linee si riconoscono da numero e forma, non solo dal colore
+• Opzioni "{calm}" e "{light}"
+• Suono e tremolio dello schermo si possono spegnere
+• 20 lingue, anche sui cartelli della stazione
+
+■ DOMANDE
+Si può giocare senza internet? Sì, le cinque stazioni e quella del giorno funzionano offline. Le pubblicità richiedono una connessione.
+Serve un account? No, apri il gioco e corri.
+Fa paura? No, niente horror e niente violenza, solo un orologio.
+E se sbaglio? A volte puoi guardare una pubblicità per tornare al bivio sbagliato, fino a tre volte per partita.
+
+Stazioni e linee sono tutte inventate. Riuscirai a tornare a casa stasera?
+{walk}.

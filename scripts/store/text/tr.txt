@@ -1,0 +1,58 @@
+Son Trene Koş: Metro Labirenti
+Metro labirentinde koş, tabelaları oku, insanlardan kaç ve son trene yetiş
+Tabelaları oku ve koş
+İnsanlardan kaç, depar at
+Bina işaretlerini takip et
+Son trene 45 saniye
+Yanlış çıkış, oyunun sonu
+Koştuğun yolu haritada gör
+İlk sürüm. Tabelaları oku ve son trene yetiş!
+---
+Son tren 45 saniye sonra kalkıyor ve güvenebileceğin tek şey başının üstündeki tabelalar.
+"Son Trene Koş", labirent gibi kurulmuş bir metro istasyonunda geçen 3D bir koşu oyunudur. Koş, oku, koridorunu seç ve kapılar kapanmadan trene atla. Bir tur yaklaşık bir dakika sürer.
+
+{hGoal}
+{hColor}
+{hWrong}
+
+■ GÖZLERİNLE KAZANDIĞIN BİR KOŞU OYUNU
+Karakterin kendiliğinden koşar. Sana düşen okumak ve karar vermek. Renkler, numaralar, şekiller, peronlar ve oklar hızla yaklaşır, hepsini okumaya vaktin yoktur. İhtiyacın olan tek işareti bul, sonra sola, sağa, düz ya da merdivene yönel. Tabelalar asla yalan söylemez: kaybolduysan cevap tam oradaydı.
+
+■ NASIL OYNANIR
+{how}
+Basit kaydırma ve dokunma, dikey ekran, tek elle rahat oyun.
+
+■ BEŞ İSTASYON, BEŞ FARKLI LABİRENT
+{stations}
+Koridorlar ve tabelalar her turda değişir, yani yolu ezberlemek işe yaramaz.
+
+■ KAÇ VE DEPAR AT
+Gece geç saatte koridorlar evine dönen insanlarla doludur. Fazla yaklaşırsan değerli saniyeler kaybedersin, bu yüzden aralarındaki boşluklardan geç. Hızlanmak için depar düğmesini basılı tut, ama okumaya daha az vaktin kalır ve nefesin çabuk tükenir. Uzun koridorda mı kullanacaksın, yoksa son merdivene mi saklayacaksın?
+
+■ HER GÜN YENİ BİR GÖREV
+"{daily}" modunda herkes aynı tarihte aynı istasyonda koşar. Yalnızca bir hakkın var. Günlerce üst üste oyna, sonucunu paylaş ve süreni arkadaşlarınla karşılaştır.
+
+■ YOLUN HARİTADA
+Her turdan sonra harita, koştuğun yolu en kısa yolun yanında çizer. Treni kaçırmana neden olan dönüşü bul ve yeniden dene.
+
+■ ŞUNLARI SEVENLER İÇİN
+• Tren, metro ve istasyon oyunları
+• Labirent ve kaçış oyunları
+• Koşu, parkur ve aksiyon
+• Refleksleri, dikkati ve hafızayı çalıştıran hızlı bulmaca ve zeka oyunları
+• Yolda ya da molada oynanacak kısa, internetsiz oyunlar
+
+■ RAHAT OYNAMAK İÇİN
+• Hatlar yalnızca renkle değil, numara ve şekille de ayrılır
+• "{calm}" ve "{light}" ayarları
+• Ses ve ekran sarsıntısı kapatılabilir
+• İstasyon tabelaları dahil 20 dil
+
+■ SIK SORULAN SORULAR
+İnternetsiz oynanır mı? Evet. Beş istasyon da günün istasyonu da çevrimdışı çalışır. Reklamlar için bağlantı gerekir.
+Hesap açmam gerekir mi? Hayır. Oyunu aç ve koşmaya başla.
+Korkutucu mu? Hayır. Korku ya da şiddet yok, yalnızca ilerleyen bir saat var.
+Başaramazsam ne olur? Bazen reklam izleyerek yanlış seçtiğin yol ayrımına dönebilirsin, tur başına en fazla üç kez.
+
+Oyundaki tüm istasyonlar ve hatlar kurgudur. Bu gece eve yetişebilecek misin?
+{walk}.

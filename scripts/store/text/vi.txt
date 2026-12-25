@@ -1,0 +1,58 @@
+Chạy kịp chuyến tàu cuối 3D
+Chạy trong mê cung ga tàu điện ngầm, đọc biển, né người và kịp chuyến tàu cuối
+Đọc biển chỉ dẫn và chạy
+Né người rồi tăng tốc
+Đi theo ký hiệu tòa nhà
+45 giây để kịp chuyến tàu cuối
+Ra nhầm cửa là kết thúc
+Xem lại đường bạn đã chạy
+Bản phát hành đầu tiên. Đọc biển chỉ dẫn và kịp chuyến tàu cuối nhé!
+---
+Chuyến tàu cuối sẽ rời ga sau 45 giây, và bạn chỉ có thể tin vào những tấm biển trên đầu.
+"Chạy kịp chuyến tàu cuối" là trò chơi chạy bộ 3D trong một nhà ga tàu điện ngầm chằng chịt như mê cung. Chạy, đọc, chọn lối đi và lên tàu trước khi cửa đóng. Mỗi lượt chơi chỉ khoảng một phút.
+
+{hGoal}
+{hColor}
+{hWrong}
+
+■ TRÒ CHƠI CHẠY DÀNH CHO ĐÔI MẮT NHANH
+Nhân vật tự chạy không ngừng. Việc của bạn là đọc và quyết định. Màu sắc, con số, hình dạng, sân ga và mũi tên lao đến rất nhanh, bạn không đủ thời gian để đọc hết. Hãy tìm đúng một ký hiệu mình cần, rồi rẽ trái, rẽ phải, đi thẳng hoặc đi cầu thang. Biển chỉ dẫn không bao giờ nói dối: nếu bạn lạc đường, câu trả lời vốn đã ở ngay đó.
+
+■ CÁCH CHƠI
+{how}
+Chỉ cần vuốt và chạm trên màn hình dọc, chơi được bằng một tay.
+
+■ NĂM NHÀ GA, NĂM KIỂU MÊ CUNG
+{stations}
+Lối đi và biển chỉ dẫn thay đổi theo từng lượt chơi, nên học thuộc đường cũng không giúp được bạn.
+
+■ NÉ TRÁNH VÀ TĂNG TỐC
+Đêm muộn, các lối đi đầy người đang vội về nhà. Đến quá gần họ, bạn sẽ mất những giây quý giá, vì vậy hãy lách qua khoảng trống. Giữ nút tăng tốc để chạy nhanh hơn, nhưng thời gian đọc biển sẽ ngắn lại và bạn sẽ sớm hụt hơi. Dùng ngay ở lối đi dài, hay để dành cho cầu thang cuối cùng?
+
+■ THỬ THÁCH MỖI NGÀY
+Ở "{daily}", mọi người cùng chạy trong một nhà ga giống nhau vào cùng một ngày. Bạn chỉ có một lần thử. Hãy chơi nhiều ngày liên tiếp, chia sẻ kết quả và so thời gian với bạn bè.
+
+■ ĐƯỜNG CHẠY TRÊN BẢN ĐỒ
+Sau mỗi lượt, bản đồ vẽ lại đường bạn đã đi bên cạnh đường ngắn nhất. Hãy tìm ra ngã rẽ khiến bạn lỡ tàu, rồi thử lại lần nữa.
+
+■ DÀNH CHO NGƯỜI THÍCH
+• Trò chơi tàu hỏa, tàu điện ngầm và nhà ga
+• Trò chơi mê cung và thoát hiểm
+• Trò chơi chạy, parkour và hành động
+• Câu đố nhanh giúp rèn trí não, phản xạ và trí nhớ
+• Trò chơi ngắn không cần mạng khi đi đường hoặc giờ nghỉ
+
+■ THOẢI MÁI KHI CHƠI
+• Các tuyến khác nhau ở cả số và hình dạng, không chỉ màu sắc
+• Có tùy chọn "{calm}" và "{light}"
+• Có thể tắt âm thanh và hiệu ứng rung màn hình
+• 20 ngôn ngữ, kể cả chữ trên biển trong nhà ga
+
+■ CÂU HỎI THƯỜNG GẶP
+Không có mạng có chơi được không? Được. Cả năm nhà ga và nhà ga hôm nay đều chơi ngoại tuyến. Quảng cáo thì cần kết nối.
+Có cần tài khoản không? Không. Mở trò chơi là chạy ngay.
+Trò chơi có đáng sợ không? Không. Không có kinh dị hay bạo lực, chỉ có chiếc đồng hồ đếm ngược.
+Nếu thất bại thì sao? Đôi khi bạn có thể xem quảng cáo để quay lại ngã rẽ đã chọn sai, tối đa ba lần mỗi lượt.
+
+Mọi nhà ga và tuyến tàu đều là hư cấu. Tối nay bạn có về kịp nhà không?
+{walk}.

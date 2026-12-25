@@ -1,26 +1,19 @@
 # Google Play の掲載情報
 
-言語ごとの文章は `play/text/*.json`（`title` = アプリ名、`short` = 簡単な説明、`full` = 詳しい説明）、画像は `play/<言語コード>/` にあります。
+20言語ぶんの文章と画像を、`techgymjp/play-publisher` の「Upload store listing」で登録します（スペイン語は `es-ES` と `es-419` に同じものを使います）。
 
 | 掲載欄 | 使うもの |
 |---|---|
-| アプリのアイコン | `icon-512.png` |
-| フィーチャー グラフィック（1024×500） | `play/<言語>/feature-graphic.jpg` |
-| 携帯電話版のスクリーンショット（1080×1920） | `play/<言語>/screenshots/1.jpg`〜`6.jpg` |
+| アプリ名・簡単な説明・詳しい説明 | `listings/listings.json` |
+| リリースノート | `release-notes.json` |
+| アイコン | `play/icon-512.png` |
+| フィーチャー グラフィック（1024×500） | `play/<言語>/feature-graphic.png` |
+| 携帯電話版のスクリーンショット（1080×1920） | `play/<言語>/screenshots/` の6枚 |
 | カテゴリ | ゲーム → アーケード |
 | パッケージ名 | `jp.techgym.shuden` |
 
-文章は `node scripts/store/listing.js`、画像は `npm start` を動かしたまま `node scripts/store/shots.cjs ja en …` で作り直せます（要 Playwright）。
-
-## 日本語
-
-- アプリ名: 終電ダッシュ：迷宮駅を案内板で走り抜ける3Dゲーム
-- 簡単な説明: 頼れるのは頭上の案内板だけ。外へ出たら終わりの迷宮駅を走り、終電のホームへ飛び込め！指1本で遊べるゲーム
-
-## English
-
-- App name: Last Train Dash: Station Maze
-- Short description: Read the signs, pick a passage, catch the last train. One wrong exit ends it!
+文章の元は `scripts/store/text/<言語>.txt` です。直したら `node scripts/store/listing.js` で作り直します（文字数も確かめます）。操作と駅の名前はゲームの中の文章から差し込みます。
+画像は `npm start` を動かしたまま `node scripts/store/shots.cjs ja en …` で撮り直せます（要 Playwright）。
 
 ## Play Console「アプリのコンテンツ」の回答の目安
 

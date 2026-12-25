@@ -1,0 +1,58 @@
+Corre al último tren - Metro
+Corre por un laberinto de metro, lee los carteles, esquiva gente y sube al tren
+Lee los carteles y corre
+Esquiva a la gente y acelera
+Sigue los símbolos de edificios
+45 segundos para el último tren
+Una salida equivocada y se acabó
+Mira por dónde pasaste
+Primera versión. ¡Lee los carteles y alcanza el último tren!
+---
+El último tren sale en 45 segundos y solo puedes fiarte de los carteles que cuelgan del techo.
+«Corre al último tren» es un juego de correr en 3D dentro de una estación de metro que parece un laberinto. Corre, lee, elige un pasillo y súbete antes de que cierren las puertas. Cada partida dura alrededor de un minuto.
+
+{hGoal}
+{hColor}
+{hWrong}
+
+■ UN JUEGO DE CORRER QUE SE GANA LEYENDO
+Tu personaje corre solo. A ti te toca leer y decidir. Colores, números, formas, andenes y flechas aparecen a toda velocidad y no hay tiempo de leerlo todo. Busca la única señal que necesitas y ve a la izquierda, a la derecha, recto o por la escalera. Los carteles nunca mienten: si te pierdes, la respuesta estaba ahí.
+
+■ CÓMO SE JUEGA
+{how}
+Gestos sencillos, pantalla vertical y partidas que se juegan con una mano.
+
+■ CINCO ESTACIONES, CINCO LABERINTOS
+{stations}
+Los pasillos y los carteles cambian en cada partida: no sirve aprenderse el camino.
+
+■ ESQUIVA Y ACELERA
+A última hora los pasillos están llenos de gente que vuelve a casa. Si te acercas demasiado, pierdes un tiempo precioso. Mantén pulsado el botón de sprint para ir más rápido, pero tendrás menos tiempo para leer y te quedarás sin aliento enseguida. ¿Lo usas en un pasillo largo o lo guardas para la última escalera?
+
+■ UN RETO DIARIO
+En «{daily}», todo el mundo corre por la misma estación en la misma fecha. Solo hay un intento. Suma días seguidos, comparte el resultado y compara tu tiempo con tus amigos.
+
+■ TU RECORRIDO EN UN MAPA
+Al terminar, un mapa dibuja tu camino junto al más corto. Descubre el giro que te hizo perder el tren y vuelve a intentarlo.
+
+■ PARA QUIENES DISFRUTAN DE
+• Juegos de trenes, metro y estaciones
+• Juegos de laberintos y de escape
+• Carreras, parkour y acción
+• Rompecabezas rápidos que entrenan la mente, los reflejos y la memoria
+• Juegos cortos sin conexión para el viaje o un descanso
+
+■ PENSADO PARA JUGAR A GUSTO
+• Las líneas se distinguen por número y forma, no solo por color
+• Opciones «{calm}» y «{light}»
+• Puedes quitar el sonido y la vibración de la imagen
+• 20 idiomas, también en los carteles de la estación
+
+■ PREGUNTAS
+¿Se puede jugar sin internet? Sí, las cinco estaciones y la estación diaria funcionan sin conexión. Los anuncios sí la necesitan.
+¿Hace falta una cuenta? No, abre el juego y corre.
+¿Da miedo? No, no hay terror ni violencia, solo un reloj.
+¿Y si fallo? A veces puedes ver un anuncio para volver al cruce donde te equivocaste, hasta tres veces por partida.
+
+Todas las estaciones y líneas son ficticias. ¿Llegarás a casa esta noche?
+{walk}.

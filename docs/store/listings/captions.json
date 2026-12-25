@@ -1,0 +1,283 @@
+{
+  "ja": {
+    "codes": [
+      "ja-JP"
+    ],
+    "title": "終電ダッシュ",
+    "lines": [
+      "頭上の案内板を読んで走れ",
+      "人をよけて、ダッシュ！",
+      "途中から、ビルの印だけになる",
+      "45秒で終電のホームへ",
+      "出口へ出たら、そこで終わり",
+      "足あと地図で、迷った道がわかる"
+    ]
+  },
+  "en": {
+    "codes": [
+      "en-US"
+    ],
+    "title": "Last Train Dash",
+    "lines": [
+      "Read the signs and run",
+      "Dodge the crowd, then dash",
+      "Follow the building marks",
+      "45 seconds to the last train",
+      "One wrong exit and it's over",
+      "See every turn you took"
+    ]
+  },
+  "es": {
+    "codes": [
+      "es-ES",
+      "es-419"
+    ],
+    "title": "Corre al último tren",
+    "lines": [
+      "Lee los carteles y corre",
+      "Esquiva a la gente y acelera",
+      "Sigue los símbolos de edificios",
+      "45 segundos para el último tren",
+      "Una salida equivocada y se acabó",
+      "Mira por dónde pasaste"
+    ]
+  },
+  "pt": {
+    "codes": [
+      "pt-BR"
+    ],
+    "title": "Corra para o Último Trem",
+    "lines": [
+      "Leia as placas e corra",
+      "Desvie das pessoas e acelere",
+      "Siga os símbolos dos prédios",
+      "45 segundos até o último trem",
+      "Uma saída errada e acabou",
+      "Veja por onde você passou"
+    ]
+  },
+  "de": {
+    "codes": [
+      "de-DE"
+    ],
+    "title": "Sprint zum letzten Zug",
+    "lines": [
+      "Lies die Schilder und lauf",
+      "Weich aus, dann sprinte",
+      "Folge den Gebäudezeichen",
+      "45 Sekunden bis zum letzten Zug",
+      "Falscher Ausgang und es ist vorbei",
+      "Sieh dir deinen Weg an"
+    ]
+  },
+  "fr": {
+    "codes": [
+      "fr-FR"
+    ],
+    "title": "Vite, le dernier train !",
+    "lines": [
+      "Lis les panneaux et cours",
+      "Évite la foule, puis sprinte",
+      "Suis les symboles des tours",
+      "45 secondes avant le dernier train",
+      "Une mauvaise sortie et c'est fini",
+      "Revois tout ton parcours"
+    ]
+  },
+  "it": {
+    "codes": [
+      "it-IT"
+    ],
+    "title": "Corsa all'ultimo treno",
+    "lines": [
+      "Leggi i cartelli e corri",
+      "Schiva la gente e scatta",
+      "Segui i simboli degli edifici",
+      "45 secondi all'ultimo treno",
+      "Un'uscita sbagliata ed è finita",
+      "Rivedi tutta la tua strada"
+    ]
+  },
+  "ko": {
+    "codes": [
+      "ko-KR"
+    ],
+    "title": "막차를 향해 달려라",
+    "lines": [
+      "머리 위 안내판을 읽고 달려라",
+      "사람을 피해 대시!",
+      "빌딩 표시를 기억하고 따라가라",
+      "45초 안에 막차 승강장으로",
+      "출구로 나가면 그대로 끝",
+      "발자국 지도로 되돌아보기"
+    ]
+  },
+  "zh-Hant": {
+    "codes": [
+      "zh-TW"
+    ],
+    "title": "末班車衝刺",
+    "lines": [
+      "看懂頭上的指示牌，快跑",
+      "閃過行人，全力衝刺",
+      "記住大樓標誌，一路跟著走",
+      "45秒內衝上末班車",
+      "走出出口，就此結束",
+      "用足跡地圖回顧路線"
+    ]
+  },
+  "id": {
+    "codes": [
+      "id"
+    ],
+    "title": "Kejar Kereta Terakhir",
+    "lines": [
+      "Baca papan petunjuk dan lari",
+      "Hindari orang, lalu melesat",
+      "Ikuti lambang gedungmu",
+      "45 detik menuju kereta terakhir",
+      "Salah keluar, permainan selesai",
+      "Lihat lagi jalur larimu"
+    ]
+  },
+  "ru": {
+    "codes": [
+      "ru-RU"
+    ],
+    "title": "Успей на последний поезд",
+    "lines": [
+      "Читай указатели и беги",
+      "Обходи людей и делай рывок",
+      "Следи за знаками зданий",
+      "45 секунд до последнего поезда",
+      "Не тот выход — и всё кончено",
+      "Посмотри, где ты пробежал"
+    ]
+  },
+  "vi": {
+    "codes": [
+      "vi"
+    ],
+    "title": "Chạy kịp chuyến tàu cuối",
+    "lines": [
+      "Đọc biển chỉ dẫn và chạy",
+      "Né người rồi tăng tốc",
+      "Đi theo ký hiệu tòa nhà",
+      "45 giây để kịp chuyến tàu cuối",
+      "Ra nhầm cửa là kết thúc",
+      "Xem lại đường bạn đã chạy"
+    ]
+  },
+  "tr": {
+    "codes": [
+      "tr-TR"
+    ],
+    "title": "Son Trene Koş",
+    "lines": [
+      "Tabelaları oku ve koş",
+      "İnsanlardan kaç, depar at",
+      "Bina işaretlerini takip et",
+      "Son trene 45 saniye",
+      "Yanlış çıkış, oyunun sonu",
+      "Koştuğun yolu haritada gör"
+    ]
+  },
+  "th": {
+    "codes": [
+      "th"
+    ],
+    "title": "วิ่งให้ทันรถไฟเที่ยวสุดท้าย",
+    "lines": [
+      "อ่านป้ายเหนือหัวแล้ววิ่ง",
+      "หลบผู้คนแล้วพุ่งตัว",
+      "จำสัญลักษณ์อาคารแล้วตามไป",
+      "45 วินาทีสู่รถไฟเที่ยวสุดท้าย",
+      "ออกผิดทาง เกมจบทันที",
+      "ดูเส้นทางที่คุณวิ่งมา"
+    ]
+  },
+  "ar": {
+    "codes": [
+      "ar"
+    ],
+    "title": "الحق بالقطار الأخير",
+    "lines": [
+      "اقرأ اللوحات واركض",
+      "تفادَ المارة ثم انطلق",
+      "اتبع رموز المباني",
+      "45 ثانية للقطار الأخير",
+      "مخرج خاطئ واحد ينهي اللعبة",
+      "شاهد الطريق الذي ركضته"
+    ]
+  },
+  "hi": {
+    "codes": [
+      "hi-IN"
+    ],
+    "title": "आख़िरी ट्रेन की दौड़",
+    "lines": [
+      "बोर्ड पढ़ें और दौड़ें",
+      "लोगों से बचें, फिर डैश करें",
+      "इमारत के निशान याद रखें",
+      "आख़िरी ट्रेन में 45 सेकंड",
+      "ग़लत निकास, खेल ख़त्म",
+      "देखें आप कहाँ से गुज़रे"
+    ]
+  },
+  "bn": {
+    "codes": [
+      "bn-BD"
+    ],
+    "title": "শেষ ট্রেন ধরার দৌড়",
+    "lines": [
+      "মাথার ওপরের সাইন পড়ুন",
+      "লোক এড়িয়ে ড্যাশ দিন",
+      "ভবনের চিহ্ন মনে রাখুন",
+      "শেষ ট্রেনের বাকি ৪৫ সেকেন্ড",
+      "ভুল পথে বাইরে গেলেই শেষ",
+      "কোন পথে দৌড়ালেন, দেখুন"
+    ]
+  },
+  "ur": {
+    "codes": [
+      "ur"
+    ],
+    "title": "آخری ٹرین کی دوڑ",
+    "lines": [
+      "سر کے اوپر بورڈ پڑھیں",
+      "لوگوں سے بچیں، پھر ڈیش کریں",
+      "عمارت کا نشان یاد رکھیں",
+      "آخری ٹرین میں 45 سیکنڈ",
+      "غلط راستے سے باہر، کھیل ختم",
+      "دیکھیں آپ کہاں سے گزرے"
+    ]
+  },
+  "sw": {
+    "codes": [
+      "sw"
+    ],
+    "title": "Kimbilia Treni ya Mwisho",
+    "lines": [
+      "Soma vibao kisha kimbia",
+      "Kwepa watu, ongeza mbio",
+      "Fuata alama za majengo",
+      "Sekunde 45 hadi treni ya mwisho",
+      "Ukitoka nje, mchezo umeisha",
+      "Tazama njia uliyopita"
+    ]
+  },
+  "ta": {
+    "codes": [
+      "ta-IN"
+    ],
+    "title": "கடைசி ரயிலைப் பிடி",
+    "lines": [
+      "பலகைகளைப் படித்து ஓடு",
+      "மக்களைத் தவிர்த்து வேகமாக ஓடு",
+      "கட்டடச் சின்னத்தை நினைவில் கொள்",
+      "கடைசி ரயிலுக்கு 45 வினாடிகள்",
+      "தவறான வழியில் வெளியேறினால் முடிவு",
+      "நீ ஓடிய பாதையைப் பார்"
+    ]
+  }
+}

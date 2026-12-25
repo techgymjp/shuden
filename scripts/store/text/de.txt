@@ -1,0 +1,58 @@
+Sprint zum letzten Zug: U-Bahn
+Lauf durchs U-Bahn-Labyrinth, lies die Schilder und erwische den letzten Zug
+Lies die Schilder und lauf
+Weich aus, dann sprinte
+Folge den Gebäudezeichen
+45 Sekunden bis zum letzten Zug
+Falscher Ausgang und es ist vorbei
+Sieh dir deinen Weg an
+Erste Version. Lies die Schilder und erwische den letzten Zug!
+---
+In 45 Sekunden fährt der letzte Zug, und verlassen kannst du dich nur auf die Schilder über deinem Kopf.
+„Sprint zum letzten Zug“ ist ein 3D-Laufspiel in einem U-Bahnhof, der wie ein Labyrinth gebaut ist. Laufen, lesen, einen Gang wählen und einsteigen, bevor die Türen schließen. Eine Runde dauert etwa eine Minute.
+
+{hGoal}
+{hColor}
+{hWrong}
+
+■ EIN LAUFSPIEL FÜR SCHNELLE AUGEN
+Deine Figur läuft von selbst. Du liest und entscheidest. Farben, Nummern, Formen, Gleise und Pfeile kommen schnell auf dich zu, und für alles reicht die Zeit nicht. Finde das eine Zeichen, das du brauchst: links, rechts, geradeaus oder über die Treppe. Die Schilder lügen nie. Wenn du dich verläufst, stand die Antwort dort.
+
+■ SO WIRD GESPIELT
+{how}
+Einfaches Wischen und Tippen im Hochformat, gut mit einer Hand spielbar.
+
+■ FÜNF BAHNHÖFE, FÜNF LABYRINTHE
+{stations}
+Gänge und Schilder ändern sich von Runde zu Runde. Auswendiglernen hilft also nicht.
+
+■ AUSWEICHEN UND SPRINTEN
+Spät am Abend sind die Gänge voller Menschen auf dem Heimweg. Kommst du ihnen zu nah, verlierst du wertvolle Zeit. Mit der Sprint-Taste wirst du schneller, hast aber weniger Zeit zum Lesen, und die Luft geht dir bald aus. Setzt du sie im langen Gang ein oder erst an der letzten Treppe?
+
+■ JEDEN TAG EINE AUFGABE
+Beim „{daily}“ laufen alle am selben Datum durch denselben Bahnhof. Du hast einen Versuch. Spiel mehrere Tage in Folge, teile dein Ergebnis und vergleiche deine Zeit mit Freunden.
+
+■ DEIN WEG AUF DER KARTE
+Nach jeder Runde zeigt eine Karte deinen Weg neben dem kürzesten. Finde die Abzweigung, die dich den Zug gekostet hat, und versuch es noch einmal.
+
+■ FÜR ALLE, DIE DAS MÖGEN
+• Spiele mit Zügen, U-Bahnen und Bahnhöfen
+• Labyrinth- und Escape-Spiele
+• Laufspiele, Parkour und Action
+• Schnelle Rätsel und Gehirntraining für Reflexe, Konzentration und Gedächtnis
+• Kurze Offline-Spiele für unterwegs oder die Pause
+
+■ ANGENEHM ZU SPIELEN
+• Linien erkennst du an Nummer und Form, nicht nur an der Farbe
+• Einstellungen „{calm}“ und „{light}“
+• Ton und Bildwackeln lassen sich abschalten
+• 20 Sprachen, auch auf den Schildern im Bahnhof
+
+■ FRAGEN
+Geht es ohne Internet? Ja, alle fünf Bahnhöfe und der Bahnhof des Tages laufen offline. Nur Werbung braucht eine Verbindung.
+Brauche ich ein Konto? Nein, öffnen und loslaufen.
+Ist es gruselig? Nein, kein Horror und keine Gewalt, nur eine Uhr.
+Und wenn ich scheitere? Manchmal bringt dich eine Werbung zur falschen Abzweigung zurück, bis zu dreimal pro Runde.
+
+Alle Bahnhöfe und Linien sind erfunden. Schaffst du es heute nach Hause?
+{walk}.
