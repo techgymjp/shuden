@@ -1,18 +1,21 @@
 import * as THREE from '../lib/three.module.min.js';
-import { CONFIG } from './config.js';
+import { CONFIG, custom } from './config.js';
 import { buildStation, choices, correctKey, other, heading, floorY, DIRS, shortestPath, TYPES, applyLook } from './station.js';
 import { LANGS, t, setLang, detectLang, isRTL, getLang } from './i18n.js';
 import { loadAudio, unlock, setMuted, play, loop, loopVolume, stopLoop } from './audio.js';
 import { badge, drawSign, tower } from './sign.js';
 import { drawMap, lengthOf } from './map.js';
-import { buildWorld, buildStreet, yawOf } from './world.js';
+import { buildWorld, buildStreet, setShine, yawOf } from './world.js';
 import { buildRunner } from './people.js';
+import { dayKey, shift, stationOf, streak, untilNext } from './daily.js';
 
 const $ = s => document.querySelector(s);
 const mobile = matchMedia('(hover: none) and (pointer: coarse)').matches;
 const store = { get(k) { try { return localStorage.getItem('shuden.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('shuden.' + k, v); } catch { /* 保存できなくても遊べる */ } } };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const opts = { sound: store.get('sound') !== '0', shake: store.get('shake') ? store.get('shake') === '1' : !calm };
+const opts = { sound: store.get('sound') !== '0', shake: store.get('shake') ? store.get('shake') === '1' : true, calm: store.get('calm') ? store.get('calm') === '1' : calm, light: store.get('light') === '1' };
+const shaky = () => opts.shake && !opts.calm;
+const json = k => { try { return JSON.parse(store.get(k)) || {}; } catch { return {}; } };
 const TAXI = [5980, 5420, 6420, 7180, 8640, 9300, 10260, 11840, 7760, 12500]; // [間に合わなかったとき, 1番出口, 2番出口, …]
 const TURN_R = 2.5, END_GAP = 6;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -37,19 +40,41 @@ async function boot() {
   camera = new THREE.PerspectiveCamera(70, 1, .1, 120); camera.rotation.order = 'YXZ';
   street = buildStreet(); runner = buildRunner(mobile); renderer.initTexture(street.tex); resize(); renderer.render(street.scene, camera);
   prog(.8); await new Promise(r => setTimeout(r));
-  newStation(Math.max(0, TEST)); prog(1);
+  newStation(Math.max(0, TEST)); setLevel(level); store.set('level', level); prog(1);
   setupUI(); applyLang(); toTitle();
 }
 /** 新しい駅を作り、走っている途中で引っかからないように絵と形を先に送っておく */
-function newStation(type) {
+function newStation(type, seed) {
   runner.root.removeFromParent(); world?.dispose();
-  kind = type; st = buildStation(type); applyLook(st); world = buildWorld(st, mobile); fresh = true;
+  kind = type; st = buildStation(type, seed); applyLook(st); world = buildWorld(st, mobile); fresh = true;
   for (const x of world.textures) renderer.initTexture(x);
   for (const k in world.chunks) { world.chunks[k].visible = true; world.chunks[k].traverse(o => { o.frustumCulled = false; }); }
   world.scene.add(runner.root); renderer.render(world.scene, camera);
-  world.scene.traverse(o => { o.frustumCulled = true; });
+  world.scene.traverse(o => { o.frustumCulled = true; }); world.showPeople(!light());
 }
-let dpr = mobile ? Math.min(devicePixelRatio, CONFIG.mobilePixelRatio) : Math.min(devicePixelRatio, 2);
+// 重い端末では、上から順に1段ずつ軽くする。light=通行人と映り込みをなくす
+const TOP = Math.min(devicePixelRatio, mobile ? CONFIG.mobilePixelRatio : 2);
+const LEVELS = [{ dpr: TOP }, { dpr: 1 }, { dpr: 1, light: true }, { dpr: .8, light: true }, { dpr: .6, light: true }].filter((l, i) => i !== 1 || TOP > 1);
+let level = clamp((Number(store.get('level')) || (navigator.deviceMemory <= 2 ? 3 : 0)) - 1, 0, LEVELS.length - 1); // 次に開いたときは1段だけ戻して試す
+let dpr = TOP;
+const light = () => opts.light || !!LEVELS[level].light;
+function setLevel(n) {
+  level = n; dpr = Math.min(TOP, LEVELS[n].dpr, opts.light ? 1 : 9); resize();
+  setShine(!light()); world.showPeople(!light()); street.setLight(light()); $('#lens').hidden = light();
+}
+let slow = 0, frames = 0, base = null, settled = false;
+/** 45コマごとに速さを見る。軽くしても速くならない端末（省電力で30コマに抑えている等）では、きれいなほうへ戻す */
+function watchSpeed(real) {
+  if (settled || real > .3) return;
+  slow += real; if (++frames < 45) return;
+  const avg = slow / 45; slow = frames = 0;
+  if (avg <= .022) return;
+  base ||= { avg, level };
+  const tried = level > base.level && LEVELS[level].light;
+  if (tried && avg > base.avg * .95 && avg < .036) { settled = true; setLevel(base.level); }
+  else if (level < LEVELS.length - 1) setLevel(level + 1); else settled = true;
+  store.set('level', level);
+}
 function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
@@ -77,11 +102,15 @@ function setupUI() {
   $('#lang').value = getLang();
   $('#lang').onchange = e => { store.set('lang', setLang(e.target.value)); applyLang(); world.redraw(); draw(); };
   const click = (id, fn) => { $(id).onclick = () => { unlock(); play('pick', .6); fn(); }; };
-  click('#start', () => (opened() > 1 ? pickScreen() : begin(0))); click('#again', () => begin(kind)); click('#next', () => begin((kind + 1) % TYPES.length)); click('#pickBack', () => show('title')); click('#howBtn', () => show('howto')); click('#howBack', () => show('title')); click('#toTitle', toTitle);
+  click('#start', () => (opened() > 1 ? pickScreen() : begin(0))); click('#again', () => begin(kind)); click('#next', () => begin((kind + 1) % TYPES.length)); click('#pickBack', () => show('title')); click('#dailyBtn', dailyPage); click('#dBack', toTitle); click('#howBtn', () => show('howto')); click('#howBack', () => show('title')); click('#toTitle', toTitle);
   $('#share').onclick = share;
-  $('#sound').checked = opts.sound; $('#shake').checked = opts.shake;
+  $('#sound').checked = opts.sound; $('#shake').checked = opts.shake; $('#calm').checked = opts.calm; $('#light').checked = opts.light; $('#shake').disabled = opts.calm;
   $('#sound').onchange = e => { opts.sound = e.target.checked; setMuted(!opts.sound); unlock(); play('pick', .6); store.set('sound', +opts.sound); };
   $('#shake').onchange = e => { opts.shake = e.target.checked; store.set('shake', +opts.shake); };
+  $('#calm').onchange = e => { opts.calm = e.target.checked; $('#shake').disabled = opts.calm; store.set('calm', +opts.calm); };
+  $('#light').onchange = e => { opts.light = e.target.checked; store.set('light', +opts.light); setLevel(level); draw(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveRun(); });
+  addEventListener('pagehide', saveRun);
   addEventListener('resize', () => { resize(); if (scene) draw(); });
   addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('gesturestart', e => e.preventDefault());
@@ -89,7 +118,7 @@ function setupUI() {
   setupInput();
 }
 function toTitle() {
-  cancelAnimationFrame(mapRaf);
+  cancelAnimationFrame(mapRaf); applyLook(st); $('#dailyBtn svg').toggleAttribute('hidden', !json('days')[dayKey()]);
   G = { state: 'title' }; scene = world.scene; scene.add(runner.root); world.show(st.edges[0]); world.setDoors(1);
   $('#hud').hidden = true; show('title');
   runner.root.position.set(.25, 0, -24); runner.root.rotation.y = 0; runner.pose(1.1, 1);
@@ -164,9 +193,30 @@ function pickScreen() {
   for (const b of $('#stations').children) b.onclick = () => { unlock(); play('pick', .6); begin(Number(b.dataset.i)); };
   show('stationsPage');
 }
-async function begin(type) {
+/** 今日の駅の入口。走り終えた日は、結果と次の駅までの時間を見せる */
+function dailyPage() {
+  const today = dayKey(), days = json('days'), rec = days[today], { type } = stationOf(today), n = streak(days, today), noon = k => new Date(k + 'T12:00');
+  const fmt = (o, k) => new Intl.DateTimeFormat(getLang(), o).format(noon(k));
+  $('#dDate').textContent = fmt({ month: 'long', day: 'numeric', weekday: 'long' }, today);
+  $('#dName').textContent = t('n' + (type + 1)); $('#dName').style.background = '#101c3d';
+  $('#week').innerHTML = [-6, -5, -4, -3, -2, -1, 0].map(i => { const k = shift(today, i), d = days[k];
+    return `<li>${fmt({ weekday: 'narrow' }, k)}<i class="${d ? (d.h === 'win' ? 'win' : 'lose') : ''}">${d ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d.h === 'win' ? 'M5 12.5l5 5L19 7' : 'M6 6l12 12M18 6L6 18'}"/></svg>` : ''}</i></li>`; }).join('');
+  $('#dStreak').textContent = n > 1 ? t('streak', { n }) : ''; $('#dMain').textContent = rec ? wording(rec).main : '';
+  $('#dGo').textContent = t(rec ? 'trail' : 'start'); $('#dNote').textContent = rec ? t('wait', { t: untilNext().split(':').map((v, i) => new Intl.NumberFormat(getLang(), { style: 'unit', unit: i ? 'minute' : 'hour', unitDisplay: 'short' }).format(v)).join(' ') }) : t('once');
+  $('#dGo').onclick = () => { unlock(); play('pick', .6); if (dayKey() !== today) return dailyPage(); // 開いたまま日付が変わった
+    if (!rec) return begin(type, today);
+    const { seed } = stationOf(today), s = buildStation(type, seed); applyLook(s); result({ ...rec, day: today, type }, s); };
+  show('dailyPage');
+}
+/** 今日の駅を走っている途中を残す。電話や再読み込みで切れても、続きから走れる（やり直しはできない） */
+function saveRun() {
+  if (!G.day || custom || !['run', 'uturn'].includes(G.state)) return;
+  const [e, from, s] = G.turn ? [G.locked.next, G.locked.at, TURN_R] : [G.e, G.from, G.s];
+  store.set('run', JSON.stringify({ day: G.day, time: G.time, e: e.id, from, s, trail: G.trail, marks: G.marks }));
+}
+async function begin(type, day) {
   document.activeElement?.blur(); cancelAnimationFrame(raf); cancelAnimationFrame(mapRaf); G = { state: 'wait' };
-  if (!fresh || type !== kind) { $('#shade').classList.add('on'); show(''); await new Promise(r => setTimeout(r, 240)); newStation(type); }
+  if (!fresh || type !== kind || day) { $('#shade').classList.add('on'); show(''); await new Promise(r => setTimeout(r, 240)); newStation(type, day && stationOf(day).seed); }
   fresh = false; const goal = st.goal;
   for (const id of ['#goalBadge', '#briefBadge']) { const cv = $(id), w = cv.width, c = cv.getContext('2d'); c.clearRect(0, 0, w, w); badge(c, goal.line, w / 2, w / 2, w * .4); }
   $('#goalNum').textContent = goal.platform;
@@ -174,14 +224,17 @@ async function begin(type) {
   $('#briefTower').hidden = !goal.building;
   if (goal.building) { const cv = $('#briefTower canvas'); cv.getContext('2d').clearRect(0, 0, 96, 96); tower(cv.getContext('2d'), goal.building, 48, 48, 44, '#fff', '#1450d2'); $('#briefTower span').textContent = t('b' + goal.building); }
   scene = world.scene; scene.add(runner.root); world.setDoors(1); world.moveTrain(0);
-  G = { state: 'brief', t: 0, time: CONFIG.timeLimit, e: st.edges[0], from: 'S', s: 6, v: 0, key: null, press: null, miss: null, phase: 0, back: 4.2, camY: 0, clockTxt: '', trail: [] };
-  G.trail.push(posOn(G.e, 'S', G.s));
-  G.yaw = G.camYaw = yawOf(G.e.dir); world.show(G.e);
-  $('#briefGoal').textContent = t('goal', { l: goal.line, p: goal.platform }); $('#briefTime').textContent = t('limit', { s: CONFIG.timeLimit });
+  G = { state: 'brief', t: 0, time: CONFIG.timeLimit, e: st.edges[0], from: 'S', s: 6, v: 0, key: null, press: null, miss: null, phase: 0, back: 4.2, camY: 0, clockTxt: '', trail: [], marks: '', day };
+  const old = day && !custom ? json('run') : {};
+  if (old.day === day && day && st.edges[old.e]) Object.assign(G, { time: old.time, e: st.edges[old.e], from: old.from, s: old.s, trail: old.trail, marks: old.marks });
+  else G.trail.push(posOn(G.e, 'S', G.s));
+  G.camY = posOn(G.e, G.from, G.s)[1];
+  G.yaw = G.camYaw = yawOf(heading(G.e, G.from)); world.show(G.e);
+  $('#briefGoal').textContent = t('goal', { l: goal.line, p: goal.platform }); $('#briefTime').textContent = t('limit', { s: Math.ceil(G.time) });
   $('#hud').hidden = true; $('#toast').classList.remove('on'); $('#shade').classList.remove('on'); showPick(null); show('brief');
   loop('hum', .35); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
 }
-function go() { G.state = 'run'; G.t = 0; show(''); $('#hud').hidden = false; play('go', .8); }
+function go() { G.state = 'run'; G.t = 0; show(''); $('#hud').hidden = false; play('go', .8); saveRun(); }
 
 const posOn = (e, from, s) => {
   const a = st.nodes[from], [dx, dz] = DIRS[heading(e, from)];
@@ -190,6 +243,7 @@ const posOn = (e, from, s) => {
 function lockTurn() { // 分かれ道に入った。もう選び直せない
   const at = other(G.e, G.from), ch = choices(st, G.e, at), key = ch[G.key] ? G.key : 'F', model = G.e.signs[at].model, right = correctKey(model);
   if (right && key !== right) G.miss = model; else if (key === right) G.miss = null;
+  if (right) G.marks += key === right ? '⭕' : '❌';
   G.locked = { key, next: ch[key].edge, at };
   if (key !== 'F') { G.turn = { u: 0, a: ch[key].a }; play('turn', .6); }
 }
@@ -229,19 +283,20 @@ function toastMiss(head = t('dead')) {
 function uturn(dt) {
   G.v *= Math.exp(-dt * 12); G.s += G.v * dt;
   const k = clamp((G.t - .35) / .55, 0, 1);
-  G.yaw = G.yaw0 + Math.PI * k * k * (3 - 2 * k);
+  if (opts.calm) { // 画面を回さず、暗くしてから向きを変える
+    $('#shade').classList.toggle('on', G.t > .35 && G.t < .75);
+    if (G.t > .65 && !G.turned) { G.turned = true; G.yaw = G.camYaw = G.yaw0 + Math.PI; }
+  } else G.yaw = G.yaw0 + Math.PI * k * k * (3 - 2 * k);
   if (G.t < CONFIG.turnBackPause) return;
   const e = G.e, key = G.key; enter(e, other(e, G.from), e.len - G.s); G.yaw = yawOf(heading(e, G.from));
   G.state = 'run'; $('#toast').classList.remove('on');
   if (key) { G.key = key; showPick(choices(st, e, other(e, G.from))[key]); }
 }
 
-let slow = 0, frames = 0;
 function frame(now) {
   raf = requestAnimationFrame(frame);
   const real = (now - last) / 1000, dt = Math.min(.1, real); last = now;
-  // 重い端末では、描画の細かさを自動で下げる
-  if (real < .3) { slow += real; if (++frames === 45) { if (slow / 45 > .022 && dpr > .8) { dpr = Math.max(.8, dpr * .85); resize(); } slow = frames = 0; } }
+  watchSpeed(real);
   G.t += dt; G.clock = (G.clock || 0) + dt;
   if (G.state === 'brief' && G.t > 4.5) go();
   if (G.state === 'run' || G.state === 'uturn') {
@@ -249,6 +304,7 @@ function frame(now) {
     if (G.state === 'run') run(dt); else uturn(dt);
     if (G.time <= 0 && (G.state === 'run' || G.state === 'uturn')) { G.time = 0; G.state = 'late'; G.t = 0; stopLoop('bell'); play('door', .7); play('leave', .9); $('#toast').classList.remove('on'); showPick(null); }
     hud(dt);
+    if ((G.saved = (G.saved || 0) + dt) > 1) { G.saved = 0; saveRun(); }
   }
   if (G.state === 'late') { G.v *= Math.exp(-dt * 8); if (!G.turn && G.s < G.e.len - 4) G.s += G.v * dt; 
     if (last10()) { world.setDoors(Math.max(0, G.shutTo - G.t * 3)); world.moveTrain(Math.max(0, G.t - .5) ** 2 * 3.2); } // 目の前で終電が出ていく
@@ -294,13 +350,14 @@ function pose(dt) {
   const at = other(G.e, G.from), sg = st.nodes[at].type === 'junction' ? G.e.len - G.s - 3.3 : 99;
   let back = 4.2; if (G.stopped && sg > 0) back = clamp(10.5 - sg, 4.2, 9); if (G.state === 'uturn') back = 2.5; if (G.state === 'win') back = 7.5 + G.s - G.e.len;
   G.back += (back - G.back) * Math.min(1, dt * 6);
-  const wide = (innerWidth < innerHeight ? 66 : 58) + (opts.shake && last10() && G.state === 'run' ? 7 : 0); // 最後の階段は少しだけ視野を広げて速く見せる
+  const wide = (innerWidth < innerHeight ? 66 : 58) + (shaky() && last10() && G.state === 'run' ? 7 : 0); // 最後の階段は少しだけ視野を広げて速く見せる
   if (Math.abs(camera.fov - wide) > .05) { camera.fov += (wide - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
   let d = (G.yaw - G.camYaw) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2;
   G.camYaw += d * (1 - Math.exp(-dt * 9)); G.camY += (y - G.camY) * (1 - Math.exp(-dt * 7));
-  const bob = opts.shake ? Math.abs(Math.sin(G.phase)) * CONFIG.shake * moving : 0;
+  const bob = shaky() ? Math.abs(Math.sin(G.phase)) * CONFIG.shake * moving : 0;
   camera.position.set(x + Math.sin(G.camYaw) * G.back, G.camY + 2.6 + bob, z + Math.cos(G.camYaw) * G.back);
   camera.rotation.set(clamp((y - G.camY) * .12, -.14, .1), G.camYaw, 0);
+  $('#comfort').classList.toggle('on', opts.calm && G.state !== 'uturn' && (!!G.turn || Math.abs(d) > .12)); // 曲がる間だけ、まわりを隠す
   world.clearView(camera.position);
   const s = G.e.signs?.[at]; // 遠い板は無地で、近づくと読める
   if (s) s.mesh.material.opacity = clamp((CONFIG.signFadeFar - (G.e.len - G.s - 3.3)) / (CONFIG.signFadeFar - CONFIG.signFadeNear), 0, 1);
@@ -319,25 +376,40 @@ function streetStep() {
   if (T > (G.miss ? 4 : 2.7)) { $('#toast').classList.remove('on'); draw(); finish('exit'); return false; }
   return true;
 }
+/** 結果の見出しと、その下の1行 */
+function wording({ h, t: sec, x }) {
+  return h === 'win' ? { head: t('win'), main: t('left', { t: sec.toFixed(1) }) }
+    : { head: h === 'exit' ? t('out', { n: x }) : t('late'), main: t('taxi', { y: TAXI[h === 'exit' ? x : 0].toLocaleString('en-US') }) };
+}
 function finish(how) {
-  draw(); cancelAnimationFrame(raf); G.state = 'result'; stopLoop('hum'); stopLoop('bell'); $('#hud').hidden = true; showPick(null);
-  const sec = G.time.toFixed(1); let head, main, best = '';
-  if (how === 'win') {
-    head = t('win'); if (TEST < 0) store.set('open', Math.max(opened(), Math.min(TYPES.length, kind + 2))); main = t('left', { t: sec }); play('win', .9);
+  draw(); cancelAnimationFrame(raf); G.state = 'result'; stopLoop('hum'); stopLoop('bell'); $('#hud').hidden = true; showPick(null); $('#comfort').classList.remove('on');
+  play(how === 'win' ? 'win' : 'lose', how === 'win' ? .9 : .8);
+  const trail = [...G.trail, G.turn ? posOn(G.locked.next, G.locked.at, 0) : posOn(G.e, G.from, Math.min(G.s, G.e.len))];
+  const rec = { h: how, t: G.time, x: G.exit, trail: trail.map(p => p.map(v => Math.round(v * 10) / 10)), m: G.marks + { win: '🚃', exit: '🚪', late: '⏰' }[how] };
+  let best = '';
+  if (G.day) { if (!custom) { // 足あとは今日のぶんだけ残す
+    const days = json('days'); for (const k in days) { delete days[k].trail; delete days[k].m; }
+    days[G.day] = rec; store.set('days', JSON.stringify(days)); store.set('run', ''); } }
+  else if (how === 'win') {
+    if (TEST < 0) store.set('open', Math.max(opened(), Math.min(TYPES.length, kind + 2)));
     const b = Math.max(G.time, Number(store.get('best' + kind)) || 0); store.set('best' + kind, b); best = kind === TYPES.length - 1 ? t('clear') : `${t('best')}: ${b.toFixed(1)}`;
-  } else {
-    head = how === 'exit' ? t('out', { n: G.exit }) : t('late'); main = t('taxi', { y: TAXI[how === 'exit' ? G.exit : 0].toLocaleString('en-US') }); play('lose', .8);
   }
-  $('#rHead').textContent = head; $('#rMain').textContent = main; $('#rBest').textContent = best; $('#rName').textContent = t('n' + (kind + 1));
-  const more = how === 'win' && kind < TYPES.length - 1; $('#next').hidden = !more; $('#again').classList.toggle('main', !more);
-  shareText = `${t('title')} - ${t('n' + (kind + 1))}\n${head}\n${main}`;
-  show('result'); showMap(how, head, main);
+  result({ ...rec, day: G.day, type: kind, best }, st);
+}
+function result(rec, station) {
+  const { day, type, h } = rec, { head, main } = wording(rec), name = t('n' + (type + 1)), n = day ? streak(json('days'), day) : 0;
+  const date = day ? new Intl.DateTimeFormat(getLang(), { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date(day + 'T12:00')) : '';
+  $('#rHead').textContent = head; $('#rMain').textContent = main; $('#rName').textContent = day ? `${t('daily')} ${date}` : name;
+  $('#rBest').textContent = day ? (n > 1 ? t('streak', { n }) : '') : rec.best; $('#rMarks').textContent = day ? rec.m : '';
+  const more = !day && h === 'win' && type < TYPES.length - 1; $('#next').hidden = !more; $('#again').hidden = !!day; $('#again').classList.toggle('main', !more); $('#share').classList.toggle('main', !!day);
+  const title = `${t('title')} - ${day ? `${t('daily')} ${date}` : name}`;
+  shareText = `${title}\n${head}\n${main}${day ? '\n' + rec.m : ''}`;
+  show('result'); showMap(rec, station, title, head, main);
 }
 /** 上から見た地図に、最短の道と足あとを重ねる */
-function showMap(how, head, main) {
-  const trail = [...G.trail, G.turn ? posOn(G.locked.next, G.locked.at, 0) : posOn(G.e, G.from, Math.min(G.s, G.e.len))];
-  const best = shortestPath(st).map(n => [n.x, n.y, n.z]); best[0] = trail[0];
-  const m = p => `${Math.round(lengthOf(p))} m`, cv = $('#rMap'), data = { st, trail, best, kind: how };
+function showMap({ h: how, trail, day, m: marks }, station, title, head, main) {
+  const best = shortestPath(station).map(n => [n.x, n.y, n.z]); best[0] = trail[0];
+  const m = p => `${Math.round(lengthOf(p))} m`, cv = $('#rMap'), data = { st: station, trail, best, kind: how };
   $('#rTrail').textContent = m(trail); $('#rShort').textContent = m(best);
   // シェア用の絵は先に作っておく（押した瞬間に渡さないと開かない端末がある）
   shareFile = null;
@@ -345,8 +417,10 @@ function showMap(how, head, main) {
   drawMap(map, data, 1);
   c.fillStyle = '#101c3d'; c.fillRect(0, 0, 1080, 1080); c.textAlign = 'center'; c.textBaseline = 'middle';
   const line = (s, y, size, color) => { c.font = `900 ${size}px system-ui,sans-serif`; const w = c.measureText(s).width; if (w > 980) c.font = `900 ${size * 980 / w}px system-ui,sans-serif`; c.fillStyle = color; c.fillText(s, 540, y); };
-  line(`${t('title')} - ${t('n' + (kind + 1))}`, 80, 48, '#fff'); line(head, 176, 62, '#ffd400'); line(main, 256, 50, '#fff');
-  const k = Math.min(1020 / map.width, 740 / map.height); c.drawImage(map, 540 - map.width * k / 2, 680 - map.height * k / 2, map.width * k, map.height * k);
+  line(title, 80, 48, '#fff'); line(head, 176, 62, '#ffd400'); line(main, 256, 50, '#fff');
+  // 今日の駅は、これから走る人に道が分からないよう、地図のかわりに結果の並びだけを載せる
+  if (day) { c.fillStyle = '#1b2a57'; c.beginPath(); c.roundRect(60, 380, 960, 520, 24); c.fill(); const L = [...marks], per = L.length > 8 ? Math.ceil(L.length / Math.ceil(L.length / 8)) : 8, rows = Math.ceil(L.length / per); for (let i = 0; i < rows; i++) line(L.slice(i * per, i * per + per).join(' '), 640 + (i - (rows - 1) / 2) * Math.min(130, 460 / rows), 88, '#fff'); }
+  else { const k = Math.min(1020 / map.width, 740 / map.height); c.drawImage(map, 540 - map.width * k / 2, 680 - map.height * k / 2, map.width * k, map.height * k); }
   pic.toBlob(b => { if (b) try { shareFile = new File([b], 'last-train.png', { type: 'image/png' }); } catch { /* 絵なしで共有する */ } });
   if (calm) return drawMap(cv, data, 1);
   const t0 = performance.now(), dur = 1200 + trail.length * 130;

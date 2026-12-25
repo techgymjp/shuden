@@ -20,7 +20,7 @@
 <body>
 <canvas id="view"></canvas>
 
-<div id="lens"></div>
+<div id="lens"></div><div id="comfort"></div>
 <div id="hud" hidden>
   <div class="goal"><canvas id="goalBadge" width="96" height="96"></canvas><b id="goalNum"></b><span data-t="platform"></span></div>
   <div class="clock" id="clock"></div>
@@ -35,6 +35,7 @@
   <h1 data-t="title"></h1>
   <div class="menu">
     <button id="start" class="main" data-t="start"></button>
+    <button id="dailyBtn"><span data-t="daily"></span><svg viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M5 12.5l5 5L19 7"/></svg></button>
     <button id="howBtn" data-t="how"></button>
     <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><select id="lang" aria-label="Language"></select></label>
   </div>
@@ -49,7 +50,22 @@
     <p data-t="hWrong"></p>
     <label class="switch"><span data-t="sound"></span><input type="checkbox" id="sound"></label>
     <label class="switch"><span data-t="shake"></span><input type="checkbox" id="shake"></label>
+    <label class="switch"><span data-t="calm"></span><input type="checkbox" id="calm"></label>
+    <label class="switch"><span data-t="light"></span><input type="checkbox" id="light"></label>
     <button id="howBack" class="main" data-t="back"></button>
+  </div>
+</section>
+
+<section id="dailyPage" class="screen" hidden>
+  <div class="card">
+    <p id="dDate"></p>
+    <h2 data-t="daily"></h2>
+    <p id="dName"></p>
+    <ol id="week"></ol>
+    <p id="dStreak"></p><p id="dMain"></p>
+    <button id="dGo" class="main"></button>
+    <button id="dBack" class="quiet" data-t="back"></button>
+    <small id="dNote"></small>
   </div>
 </section>
 
@@ -73,7 +89,7 @@
   <div class="card">
     <p id="rName"></p>
     <h2 id="rHead"></h2>
-    <p id="rMain"></p><p id="rBest"></p>
+    <p id="rMain"></p><p id="rBest"></p><p id="rMarks" dir="ltr"></p>
     <figure><canvas id="rMap" width="660" height="400"></canvas><figcaption><span class="mine"><span data-t="trail"></span> <b id="rTrail" dir="ltr"></b></span><span class="short"><span data-t="shortest"></span> <b id="rShort" dir="ltr"></b></span></figcaption></figure>
     <button id="next" class="main" data-t="next"></button>
     <div class="pair">

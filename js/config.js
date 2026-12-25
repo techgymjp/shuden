@@ -1,5 +1,7 @@
 // 調整する数値はすべてここにまとめる。
 // 公開後もURLで試せる。例: ?speed=9&timeLimit=50
+/** URLで数値を変えているか。変えているときは「今日の駅」の記録を残さない */
+export let custom = false;
 export const CONFIG = {
   seed: 0,              // 駅の番号。0なら毎回ちがう駅、数字を入れると同じ駅になる
   station: 0,           // 1〜5で、その種類の駅だけを試せる
@@ -23,5 +25,5 @@ export const CONFIG = {
 // 分かれ道の数と駅の作り方は station.js の TURNS と plan で変える。
 if (typeof location !== 'undefined') {
   for (const [k, v] of new URLSearchParams(location.search))
-    if (Object.hasOwn(CONFIG, k) && Number(v) > 0) CONFIG[k] = Number(v);
+    if (Object.hasOwn(CONFIG, k) && Number(v) > 0) { CONFIG[k] = Number(v); custom = true; }
 }

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildStation, choices, signModel, correctKey, other, reachable, floorY, overlaps, shortestPath, TYPES, DIRS } from '../js/station.js';
 import { CONFIG } from '../js/config.js';
+import { dayKey, shift, stationOf, streak, untilNext } from '../js/daily.js';
 import { LANGS, KEYS, TABLE } from '../js/i18n.js';
 const SEEDS = Array.from({ length: 1500 }, (_, i) => i + 1), stations = SEEDS.map(s => buildStation(s % TYPES.length, s));
 const every = fn => () => { for (const st of stations) try { fn(st); } catch (e) { e.message = `${st.type.id} seed ${st.seed}: ${e.message}`; throw e; } };
@@ -100,3 +101,18 @@ test('道どうしは90度以上離れている', every(st => {
     const d = n.links.map(e => (e.a === n.id ? e.dir : (e.dir + 4) % 8)).sort((a, b) => a - b);
     d.forEach((x, i) => assert.ok(((d[(i + 1) % d.length] - x + 8) % 8) >= 2)); }
 }));
+
+test('今日の駅：日付だけで決まり、毎日ちがい、種類は5日で一回りする', () => {
+  const seen = new Set(), shape = st => JSON.stringify([st.goal, st.edges.map(e => [e.a, e.b, e.dir, e.len])]);
+  for (let i = 0, k = '2026-12-25'; i < 800; i++, k = shift(k, 1)) {
+    const { type, seed } = stationOf(k), a = shape(buildStation(type, seed));
+    assert.equal(a, shape(buildStation(type, seed))); assert.ok(!seen.has(a), k); seen.add(a);
+    assert.equal(stationOf(shift(k, 1)).type, (type + 1) % TYPES.length);
+  }
+});
+test('今日の駅：連続日数と、次の駅までの時間', () => {
+  const d = { '2026-12-30': 1, '2026-12-31': 1, '2027-01-01': 1, '2026-12-28': 1 };
+  assert.equal(streak(d, '2027-01-01'), 3); assert.equal(streak(d, '2027-01-02'), 3); assert.equal(streak(d, '2027-01-03'), 0); assert.equal(streak({}, '2027-01-01'), 0);
+  assert.equal(shift('2028-02-28', 1), '2028-02-29'); assert.equal(dayKey(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
+  assert.equal(untilNext(new Date(2026, 11, 31, 18, 55)), '5:05'); assert.equal(untilNext(new Date(2026, 11, 31, 23, 59, 59)), '0:01');
+});

@@ -8,7 +8,8 @@ export const LANGS = [
 export const KEYS = ['title', 'start', 'how', 'back', 'goal', 'limit', 'platform', 'exit', 'gate', 'closed',
   'hGoal', 'hColor', 'hWrong', 'gLR', 'aTurn', 'gUD', 'aStraight', 'gHold', 'aHold', 'sound', 'shake',
   'dead', 'missed', 'win', 'left', 'out', 'taxi', 'late', 'best', 'again', 'share', 'copied', 'walk', 'toTitle', 'trail', 'shortest',
-  'n1', 'n2', 'n3', 'n4', 'n5', 't1', 't2', 't3', 't4', 't5', 'next', 'clear', 'pick', 'work', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7']; // n=駅の名前 t=駅のひとこと b=ビル;
+  'n1', 'n2', 'n3', 'n4', 'n5', 't1', 't2', 't3', 't4', 't5', 'next', 'clear', 'pick', 'work', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7',
+  'daily', 'once', 'streak', 'wait', 'calm', 'light']; // n=駅の名前 t=駅のひとこと b=ビル;
 const RAW = {
 ja: `終電ダッシュ
 スタート
@@ -66,7 +67,13 @@ ja: `終電ダッシュ
 さかなビル
 はっぱビル
 かさビル
-かんむりビル`,
+かんむりビル
+今日の駅
+全員が同じ駅を走る。挑戦は1日1回だけ。
+{n}日連続
+次の駅まで {t}
+画面酔いをおさえる
+動きを軽くする`,
 en: `Last Train Dash
 Start
 How to play
@@ -123,7 +130,13 @@ Sun Tower
 Fish Tower
 Leaf Tower
 Umbrella Tower
-Crown Tower`,
+Crown Tower
+Today's Station
+Everyone runs the same station. One try a day.
+Day streak: {n}
+Next station in {t}
+Reduce motion sickness
+Light graphics`,
 es: `Corre al último tren
 Empezar
 Cómo se juega
@@ -180,7 +193,13 @@ Torre Sol
 Torre Pez
 Torre Hoja
 Torre Paraguas
-Torre Corona`,
+Torre Corona
+La estación de hoy
+Todos corren la misma estación. Un intento al día.
+Días seguidos: {n}
+Próxima estación en {t}
+Reducir el mareo
+Gráficos ligeros`,
 pt: `Corra para o Último Trem
 Começar
 Como jogar
@@ -237,7 +256,13 @@ Torre Sol
 Torre Peixe
 Torre Folha
 Torre Guarda-chuva
-Torre Coroa`,
+Torre Coroa
+Estação de hoje
+Todos correm na mesma estação. Uma tentativa por dia.
+Dias seguidos: {n}
+Próxima estação em {t}
+Reduzir enjoo
+Gráficos leves`,
 de: `Sprint zum letzten Zug
 Start
 Spielanleitung
@@ -294,7 +319,13 @@ Sonnenturm
 Fischturm
 Blattturm
 Schirmturm
-Kronenturm`,
+Kronenturm
+Bahnhof des Tages
+Alle laufen durch denselben Bahnhof. Ein Versuch pro Tag.
+Tage in Folge: {n}
+Nächster Bahnhof in {t}
+Übelkeit verringern
+Einfache Grafik`,
 fr: `Vite, le dernier train !
 Jouer
 Comment jouer
@@ -351,7 +382,13 @@ Tour Soleil
 Tour Poisson
 Tour Feuille
 Tour Parapluie
-Tour Couronne`,
+Tour Couronne
+La gare du jour
+Tout le monde court dans la même gare. Un essai par jour.
+Jours de suite : {n}
+Prochaine gare dans {t}
+Réduire le mal des écrans
+Graphismes légers`,
 it: `Corsa all'ultimo treno
 Inizia
 Come si gioca
@@ -408,7 +445,13 @@ Torre Sole
 Torre Pesce
 Torre Foglia
 Torre Ombrello
-Torre Corona`,
+Torre Corona
+La stazione di oggi
+Tutti corrono nella stessa stazione. Un tentativo al giorno.
+Giorni di fila: {n}
+Prossima stazione tra {t}
+Riduci la nausea
+Grafica leggera`,
 ko: `막차를 향해 달려라
 시작
 게임 방법
@@ -465,7 +508,13 @@ ko: `막차를 향해 달려라
 물고기 빌딩
 나뭇잎 빌딩
 우산 빌딩
-왕관 빌딩`,
+왕관 빌딩
+오늘의 역
+모두가 같은 역을 달립니다. 도전은 하루 한 번.
+연속 {n}일
+다음 역까지 {t}
+화면 멀미 줄이기
+가벼운 그래픽`,
 'zh-Hant': `末班車衝刺
 開始
 玩法說明
@@ -522,7 +571,13 @@ ko: `막차를 향해 달려라
 小魚大樓
 樹葉大樓
 雨傘大樓
-皇冠大樓`,
+皇冠大樓
+今日車站
+所有人都跑同一座車站，每天只能挑戰一次。
+連續 {n} 天
+距離下一站 {t}
+減輕畫面暈眩
+輕量畫面`,
 id: `Kejar Kereta Terakhir
 Mulai
 Cara bermain
@@ -579,7 +634,13 @@ Menara Matahari
 Menara Ikan
 Menara Daun
 Menara Payung
-Menara Mahkota`,
+Menara Mahkota
+Stasiun Hari Ini
+Semua orang berlari di stasiun yang sama. Sekali coba per hari.
+Hari berturut-turut: {n}
+Stasiun berikutnya dalam {t}
+Kurangi mabuk gerak
+Grafis ringan`,
 ru: `Успей на последний поезд
 Начать
 Как играть
@@ -636,7 +697,13 @@ ru: `Успей на последний поезд
 Башня Рыбы
 Башня Листа
 Башня Зонта
-Башня Короны`,
+Башня Короны
+Станция дня
+Все бегут по одной и той же станции. Одна попытка в день.
+Дней подряд: {n}
+Следующая станция через {t}
+Меньше укачивания
+Облегчённая графика`,
 vi: `Chạy kịp chuyến tàu cuối
 Bắt đầu
 Cách chơi
@@ -693,7 +760,13 @@ Tháp Mặt Trời
 Tháp Con Cá
 Tháp Chiếc Lá
 Tháp Chiếc Ô
-Tháp Vương Miện`,
+Tháp Vương Miện
+Nhà ga hôm nay
+Mọi người chạy cùng một nhà ga. Mỗi ngày một lượt.
+Số ngày liên tiếp: {n}
+Nhà ga tiếp theo sau {t}
+Giảm chóng mặt
+Đồ họa nhẹ`,
 tr: `Son Trene Koş
 Başla
 Nasıl oynanır
@@ -750,7 +823,13 @@ Güneş Kulesi
 Balık Kulesi
 Yaprak Kulesi
 Şemsiye Kulesi
-Taç Kulesi`,
+Taç Kulesi
+Günün İstasyonu
+Herkes aynı istasyonda koşar. Günde tek deneme.
+Üst üste gün: {n}
+Sonraki istasyona {t}
+Baş dönmesini azalt
+Hafif grafikler`,
 th: `วิ่งให้ทันรถไฟเที่ยวสุดท้าย
 เริ่ม
 วิธีเล่น
@@ -807,7 +886,13 @@ th: `วิ่งให้ทันรถไฟเที่ยวสุดท้
 ตึกปลา
 ตึกใบไม้
 ตึกร่ม
-ตึกมงกุฎ`,
+ตึกมงกุฎ
+สถานีวันนี้
+ทุกคนวิ่งในสถานีเดียวกัน ลองได้วันละครั้ง
+ติดต่อกัน {n} วัน
+สถานีถัดไปในอีก {t}
+ลดอาการเวียนหัว
+กราฟิกแบบเบา`,
 ar: `الحق بالقطار الأخير
 ابدأ
 طريقة اللعب
@@ -864,7 +949,13 @@ ar: `الحق بالقطار الأخير
 برج السمكة
 برج الورقة
 برج المظلة
-برج التاج`,
+برج التاج
+محطة اليوم
+الجميع يركض في المحطة نفسها. محاولة واحدة في اليوم.
+أيام متتالية: {n}
+المحطة التالية بعد {t}
+تقليل دوار الحركة
+رسومات خفيفة`,
 hi: `आख़िरी ट्रेन की दौड़
 शुरू करें
 कैसे खेलें
@@ -921,7 +1012,13 @@ hi: `आख़िरी ट्रेन की दौड़
 मछली टावर
 पत्ती टावर
 छाता टावर
-ताज टावर`,
+ताज टावर
+आज का स्टेशन
+सब एक ही स्टेशन में दौड़ते हैं। दिन में एक मौका।
+लगातार दिन: {n}
+अगला स्टेशन {t} में
+चक्कर आना कम करें
+हल्के ग्राफ़िक्स`,
 bn: `শেষ ট্রেন ধরার দৌড়
 শুরু
 কীভাবে খেলবেন
@@ -978,7 +1075,13 @@ bn: `শেষ ট্রেন ধরার দৌড়
 মাছ টাওয়ার
 পাতা টাওয়ার
 ছাতা টাওয়ার
-মুকুট টাওয়ার`,
+মুকুট টাওয়ার
+আজকের স্টেশন
+সবাই একই স্টেশনে দৌড়ায়। দিনে একবার সুযোগ।
+টানা দিন: {n}
+পরের স্টেশন {t} পরে
+মাথা ঘোরা কমান
+হালকা গ্রাফিক্স`,
 ur: `آخری ٹرین کی دوڑ
 شروع کریں
 کھیلنے کا طریقہ
@@ -1035,7 +1138,13 @@ ur: `آخری ٹرین کی دوڑ
 مچھلی ٹاور
 پتہ ٹاور
 چھتری ٹاور
-تاج ٹاور`,
+تاج ٹاور
+آج کا اسٹیشن
+سب ایک ہی اسٹیشن میں دوڑتے ہیں۔ دن میں ایک موقع۔
+لگاتار دن: {n}
+اگلا اسٹیشن {t} میں
+چکر آنا کم کریں
+ہلکے گرافکس`,
 sw: `Kimbilia Treni ya Mwisho
 Anza
 Jinsi ya kucheza
@@ -1092,7 +1201,13 @@ Mnara wa Jua
 Mnara wa Samaki
 Mnara wa Jani
 Mnara wa Mwavuli
-Mnara wa Taji`,
+Mnara wa Taji
+Stesheni ya Leo
+Kila mtu anakimbia stesheni ileile. Jaribio moja kwa siku.
+Siku mfululizo: {n}
+Stesheni ijayo baada ya {t}
+Punguza kizunguzungu
+Michoro myepesi`,
 ta: `கடைசி ரயிலைப் பிடி
 தொடங்கு
 விளையாடும் முறை
@@ -1149,7 +1264,13 @@ ta: `கடைசி ரயிலைப் பிடி
 மீன் கோபுரம்
 இலை கோபுரம்
 குடை கோபுரம்
-கிரீடக் கோபுரம்`,
+கிரீடக் கோபுரம்
+இன்றைய நிலையம்
+அனைவரும் ஒரே நிலையத்தில் ஓடுவார்கள். நாளுக்கு ஒரு முயற்சி.
+தொடர் நாட்கள்: {n}
+அடுத்த நிலையம் {t} இல்
+தலைச்சுற்றலைக் குறை
+எளிய வரைகலை`,
 };
 export const TABLE = {};
 for (const [code] of LANGS) {

@@ -14,19 +14,21 @@ const col = new THREE.Color();
 export const yawOf = d => -d * Math.PI / 4;
 
 // ---------------------------------------------------------------- 材質
-const uTile = { value: new THREE.Color() };
+const uTile = { value: new THREE.Color() }, uShine = { value: 1 };
+/** 軽い表示：床と壁の映り込みの計算を止める */
+export const setShine = on => { uShine.value = on ? 1 : 0; };
 /** つやのある面。aLoc=通路の中での位置(奥行き,左右,高さ)  aDir=(通路の向きx,z,面の種類) 0:床 1:左壁 2:右壁 3:広場の床 4:その他 */
 function glossy(map, base) {
   const m = new THREE.MeshBasicMaterial({ map, vertexColors: true, side: THREE.DoubleSide });
   m.onBeforeCompile = s => {
-    s.uniforms.uTile = uTile;
+    s.uniforms.uTile = uTile; s.uniforms.uShine = uShine;
     s.vertexShader = 'attribute vec3 aLoc; attribute vec3 aDir; varying vec3 vLoc; varying vec3 vDir3; varying vec3 vRay;\n' + s.vertexShader
       .replace('#include <project_vertex>', '#include <project_vertex>\n vLoc = aLoc; vDir3 = aDir; vRay = (modelMatrix * vec4(position, 1.)).xyz - cameraPosition;');
-    s.fragmentShader = 'uniform vec3 uTile; varying vec3 vLoc; varying vec3 vDir3; varying vec3 vRay;\n' + s.fragmentShader
+    s.fragmentShader = 'uniform vec3 uTile; uniform float uShine; varying vec3 vLoc; varying vec3 vDir3; varying vec3 vRay;\n' + s.fragmentShader
       .replace('#include <map_fragment>', '#include <map_fragment>\n float gl = dot(texture2D(map, vMapUv).rgb, vec3(.333));')
       .replace('#include <opaque_fragment>', `
         float mode = floor(vDir3.z + .5);
-        if (mode < 3.5) {
+        if (uShine > .5 && mode < 3.5) {
           vec3 V = normalize(vRay); vec2 d = normalize(vDir3.xy);
           vec3 r = vec3(dot(V.xz, d), dot(V.xz, vec2(-d.y, d.x)), V.y);
           float c = mode < .5 || mode > 2.5 ? abs(r.z) : abs(r.y);
@@ -293,7 +295,10 @@ export function buildWorld(st, mobile) {
     const who = buildPerson(e.id + i * 2, mobile); chunks['e' + e.id].add(who.root);
     people.push({ e, who, s: 8 + ((e.id * 7 + i * 11) % Math.max(1, e.len - 18)), side: (e.id + i) % 2 ? 1 : -1, off: 1.9, dir: (e.id + i) % 3 ? -1 : 1, ph: i * 2 + e.id });
   }
+  let crowd = true;
+  const showPeople = on => { crowd = on; for (const p of people) p.who.root.visible = on; };
   function updatePeople(dt, time, px, pz) {
+    if (!crowd) return;
     for (const p of people) {
       if (!chunks['e' + p.e.id].visible) continue;
       p.s += p.dir * dt * 1.15; if (p.s < 5) p.dir = 1; if (p.s > p.e.len - 11) p.dir = -1;
@@ -323,7 +328,7 @@ export function buildWorld(st, mobile) {
     scene.traverse(o => { if (!o.isMesh || o.userData.runner) return; o.geometry.dispose(); if (!keep.has(o.material)) o.material.dispose(); });
     for (const x of textures) { x.dispose(); x.image.width = x.image.height = 0; }
   }
-  return { scene, show, setDoors, moveTrain, updatePeople, textures, redraw, chunks, clearView, dispose };
+  return { scene, show, setDoors, moveTrain, showPeople, updatePeople, textures, redraw, chunks, clearView, dispose };
 }
 
 /** 夜の街。背中を向けた先で、駅のシャッターが下りる */
@@ -356,5 +361,5 @@ export function buildStreet() {
   const inside = new THREE.Sprite(glow.clone()); inside.position.set(0, 1.7, .5); inside.scale.set(7, 5, 1); scene.add(inside);
   const tex = canvasTex(512, 128, cv => drawExit(cv, 1));
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.15), new THREE.MeshBasicMaterial({ map: tex, fog: false })); sign.position.set(0, 4.62, .47); scene.add(sign);
-  return { scene, tex, setExit(n) { drawExit(tex.image, n); tex.needsUpdate = true; }, setShutter(k) { shutter.position.set(0, 3.82, .3); shutter.scale.y = Math.max(.02, k); inside.material.opacity = 1 - k; } };
+  return { scene, tex, setLight(on) { mirror.visible = !on; }, setExit(n) { drawExit(tex.image, n); tex.needsUpdate = true; }, setShutter(k) { shutter.position.set(0, 3.82, .3); shutter.scale.y = Math.max(.02, k); inside.material.opacity = 1 - k; } };
 }
