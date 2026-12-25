@@ -1,0 +1,288 @@
+import * as THREE from '../lib/three.module.min.js';
+import { CONFIG } from './config.js';
+import { buildStation, choices, correctKey, other, heading, floorY, DIRS, GOAL } from './station.js';
+import { LANGS, t, setLang, detectLang, isRTL, getLang } from './i18n.js';
+import { loadAudio, unlock, setMuted, play, loop, stopLoop } from './audio.js';
+import { badge, drawSign } from './sign.js';
+import { buildWorld, buildRunner, buildStreet, yawOf } from './world.js';
+
+const $ = s => document.querySelector(s);
+const mobile = matchMedia('(hover: none) and (pointer: coarse)').matches;
+const store = { get(k) { try { return localStorage.getItem('shuden.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('shuden.' + k, v); } catch { /* 保存できなくても遊べる */ } } };
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const opts = { sound: store.get('sound') !== '0', shake: store.get('shake') ? store.get('shake') === '1' : !calm };
+const TAXI = { 2: 6420, 3: 7180, 4: 8640, 5: 9300, 6: 10260, 7: 11840 };
+const TURN_R = 2.5, END_GAP = 6;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const show = id => { for (const s of document.querySelectorAll('.screen')) { s.hidden = s.id !== id; s.scrollTop = 0; } };
+
+let renderer, camera, st, world, runner, street, scene, G = { state: 'loading' }, last = 0, raf = 0;
+
+// ---------------------------------------------------------------- 起動
+async function boot() {
+  const bar = $('.bar i'), prog = p => { bar.style.width = p * 100 + '%'; };
+  setLang(detectLang(store.get('lang')));
+  setMuted(!opts.sound);
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: $('#view'), antialias: !mobile, powerPreference: 'high-performance', stencil: false });
+  } catch { $('#loading').textContent = 'WebGL is not available.'; $('#loading').style.color = '#fff'; return; }
+  prog(.1);
+  await loadAudio(p => prog(.1 + p * .6)); // 音が全部そろうまでタイトルを出さない
+  camera = new THREE.PerspectiveCamera(70, 1, .1, 120); camera.rotation.order = 'YXZ';
+  st = buildStation(); world = buildWorld(st, mobile); street = buildStreet(); runner = buildRunner(world.plain);
+  prog(.85); await new Promise(r => setTimeout(r));
+  // 走っている途中で引っかからないように、絵とシェーダーを先に送っておく
+  for (const x of [...world.textures, street.tex]) renderer.initTexture(x);
+  for (const k in world.chunks) world.chunks[k].visible = true;
+  world.scene.add(runner.root); resize(); renderer.render(world.scene, camera); renderer.render(street.scene, camera);
+  prog(1);
+  setupUI(); applyLang(); toTitle();
+}
+let dpr = mobile ? Math.min(devicePixelRatio, CONFIG.mobilePixelRatio) : Math.min(devicePixelRatio, 2);
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.fov = w < h ? 66 : 58; camera.updateProjectionMatrix();
+}
+const draw = () => renderer.render(scene, camera);
+
+// ---------------------------------------------------------------- 画面まわり
+function applyLang() {
+  document.documentElement.lang = getLang(); document.documentElement.dir = isRTL() ? 'rtl' : 'ltr';
+  document.title = t('title');
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t, { s: CONFIG.timeLimit });
+  // スマホでは指の操作だけ、PCではキーだけを載せる
+  const ico = d => `<svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="${d}"/></svg>`;
+  $('#keys').className = mobile ? '' : 'pc';
+  $('#keys').innerHTML = (mobile ? [
+    [ico('M5 24h38M14 14L5 24l9 10M34 14l9 10-9 10') + `<dt>${t('gLR')}</dt>`, 'aTurn'],
+    [ico('M24 5v38M14 14L24 5l10 9M14 34l10 9 10-9') + `<dt>${t('gUD')}</dt>`, 'aStraight'],
+    [ico('M24 16a8 8 0 100 16 8 8 0 000-16zM24 5a19 19 0 100 38 19 19 0 000-38z') + `<dt>${t('gHold')}</dt>`, 'aHold'],
+  ] : [['<dt><kbd>←</kbd><kbd>→</kbd></dt>', 'aTurn'], ['<dt><kbd>↑</kbd><kbd>↓</kbd></dt>', 'aStraight'], ['<dt><kbd>Space</kbd></dt>', 'aHold']])
+    .map(([a, k]) => `<div>${a}<dd>${t(k)}</dd></div>`).join('');
+}
+function setupUI() {
+  for (const [c, n] of LANGS) $('#lang').add(new Option(n, c));
+  $('#lang').value = getLang();
+  $('#lang').onchange = e => { store.set('lang', setLang(e.target.value)); applyLang(); world.redraw(); draw(); };
+  for (const id of ['#goalBadge', '#briefBadge']) { const cv = $(id), w = cv.width; badge(cv.getContext('2d'), GOAL.line, w / 2, w / 2, w * .42); }
+  $('#goalNum').textContent = GOAL.platform;
+  const click = (id, fn) => { $(id).onclick = () => { unlock(); play('pick', .6); fn(); }; };
+  click('#start', begin); click('#again', begin); click('#howBtn', () => show('howto')); click('#howBack', () => show('title')); click('#toTitle', toTitle);
+  $('#share').onclick = share;
+  $('#sound').checked = opts.sound; $('#shake').checked = opts.shake;
+  $('#sound').onchange = e => { opts.sound = e.target.checked; setMuted(!opts.sound); unlock(); play('pick', .6); store.set('sound', +opts.sound); };
+  $('#shake').onchange = e => { opts.shake = e.target.checked; store.set('shake', +opts.shake); };
+  addEventListener('resize', () => { resize(); if (scene) draw(); });
+  addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  document.addEventListener('pointerup', unlock);
+  setupInput();
+}
+function toTitle() {
+  G = { state: 'title' }; scene = world.scene; scene.add(runner.root); world.show(st.edges[0]); world.setDoors(1);
+  $('#hud').hidden = true; show('title');
+  runner.root.position.set(.3, 0, -9); runner.root.rotation.y = .12; runner.pose(1.25, 1);
+  camera.position.set(-1.5, 1.35, -14.2); camera.rotation.set(.1, Math.PI + .3, 0); world.updatePeople(0, 1, 0, 0); draw();
+  stopLoop('hum');
+}
+let shareText = '';
+async function share() {
+  unlock();
+  const url = location.origin + location.pathname;
+  if (navigator.share && mobile) { try { await navigator.share({ title: t('title'), text: shareText, url }); } catch { /* 取り消し */ } return; }
+  const s = `${shareText}\n${url}`;
+  try { await navigator.clipboard.writeText(s); } catch {
+    const a = document.createElement('textarea'); a.value = s; document.body.append(a); a.select(); document.execCommand('copy'); a.remove();
+  }
+  const b = $('#share span'); b.textContent = t('copied'); setTimeout(() => { b.textContent = t('share'); }, 1600);
+}
+
+// ---------------------------------------------------------------- 操作
+function setupInput() {
+  const cv = $('#view'); let p = null;
+  cv.addEventListener('pointerdown', e => {
+    if (G.state === 'brief') { go(); return; }
+    p = { id: e.pointerId, x: e.clientX, y: e.clientY, used: false }; G.press = 0;
+    try { cv.setPointerCapture(e.pointerId); } catch { /* 古い端末 */ }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!p || p.used || e.pointerId !== p.id) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < CONFIG.swipePixels) return;
+    p.used = true; G.press = null;
+    choose(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : dy < 0 ? 'U' : 'D');
+  });
+  const end = e => { if (p && e.pointerId === p.id) { p = null; G.press = null; } };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  $('#brief').addEventListener('pointerdown', () => { if (G.state === 'brief') go(); });
+  addEventListener('blur', () => { p = null; G.press = null; });
+  addEventListener('keydown', e => {
+    if (!['brief', 'run', 'uturn'].includes(G.state)) return;
+    const k = { ArrowLeft: 'L', ArrowRight: 'R', ArrowUp: 'U', ArrowDown: 'D', a: 'L', d: 'R', w: 'U', s: 'D' }[e.key];
+    if (k) { e.preventDefault(); if (!e.repeat) choose(k); }
+    if (e.key === ' ') { e.preventDefault(); if (!e.repeat) { if (G.state === 'brief') go(); else G.press = CONFIG.holdDelay; } }
+  });
+  addEventListener('keyup', e => { if (e.key === ' ') G.press = null; });
+}
+function choose(k) {
+  if (!['run', 'uturn'].includes(G.state) || G.turn || G.locked) return;
+  // 引き返している途中は、次に着く分かれ道の道を選ぶ
+  const e = G.e, at = G.state === 'uturn' ? G.from : other(e, G.from);
+  if (st.nodes[at].type !== 'junction') return;
+  const ch = choices(st, e, at), key = k === 'U' || k === 'D' ? 'F' : k;
+  if (!ch[key] || (k === 'D' && ch.F.stairs >= 0)) return;
+  G.key = key; play('pick', .5); showPick(key, ch[key].stairs);
+}
+function showPick(key, stairs) {
+  const el = $('#pick'); el.classList.toggle('on', !!key);
+  if (key) el.firstElementChild.setAttribute('transform', `rotate(${{ L: -90, R: 90, F: stairs < 0 ? 180 : 0 }[key]})`);
+}
+
+// ---------------------------------------------------------------- 1回の流れ
+function begin() {
+  document.activeElement?.blur();
+  scene = world.scene; scene.add(runner.root); runner.root.visible = true; world.setDoors(1);
+  G = { state: 'brief', t: 0, time: CONFIG.timeLimit, e: st.edges[0], from: 'S', s: 6, v: 0, key: null, press: null, miss: null, phase: 0, back: 4.2, camY: 0, clockTxt: '' };
+  G.yaw = G.camYaw = yawOf(G.e.dir); world.show(G.e);
+  $('#briefGoal').textContent = t('goal', { l: GOAL.line, p: GOAL.platform }); $('#briefTime').textContent = t('limit', { s: CONFIG.timeLimit });
+  $('#hud').hidden = true; $('#toast').classList.remove('on'); $('#shade').classList.remove('on'); showPick(null); show('brief');
+  loop('hum', .35); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+}
+function go() { G.state = 'run'; G.t = 0; show(''); $('#hud').hidden = false; play('go', .8); }
+
+const posOn = (e, from, s) => {
+  const a = st.nodes[from], [dx, dz] = DIRS[heading(e, from)];
+  return [a.x + dx * s, floorY(e, from === e.a ? s : e.len - s), a.z + dz * s];
+};
+function lockTurn() { // 分かれ道に入った。もう選び直せない
+  const at = other(G.e, G.from), ch = choices(st, G.e, at), key = ch[G.key] ? G.key : 'F', model = G.e.signs[at].model, right = correctKey(model);
+  if (right && key !== right) { G.miss = model; G.missed = model; } else if (key === right) G.miss = null;
+  G.locked = { key, next: ch[key].edge, at };
+  if (key !== 'F') { G.turn = { u: 0 }; play('turn', .6); }
+}
+function enter(next, at, s) { G.e = next; G.from = at; G.s = s; G.turn = G.locked = null; G.key = null; showPick(null); world.show(next); }
+
+function run(dt) {
+  const len = G.e.len, at = other(G.e, G.from), node = st.nodes[at], junction = node.type === 'junction';
+  if (G.press !== null) G.press += dt;
+  const holding = G.press !== null && G.press >= CONFIG.holdDelay && !G.turn;
+  let stop = holding;
+  if (junction && !G.locked && !G.key && G.s >= len - CONFIG.waitDistance && !choices(st, G.e, at).F) stop = true;
+  G.stopped = stop;
+  G.v += ((stop ? 0 : CONFIG.speed) - G.v) * Math.min(1, dt * (stop ? 14 : 9));
+  const step = G.v * dt;
+  if (G.turn) {
+    G.turn.u += step / (TURN_R * 1.62);
+    if (G.turn.u >= 1) enter(G.locked.next, G.locked.at, TURN_R);
+  } else {
+    G.s += step;
+    if (junction && !G.locked && G.s >= len - TURN_R) lockTurn();
+    if (G.locked?.key === 'F' && G.s >= len) enter(G.locked.next, G.locked.at, G.s - len);
+  }
+  if (junction || G.turn) return;
+  if (node.type === 'goal') { if (G.s > len - .4) { G.state = 'win'; G.t = 0; } }
+  else if (node.type === 'exit') {
+    if (G.s > len - 6 && !G.exitDrawn) { G.exitDrawn = true; street.setExit(node.exit); }
+    if (G.s > len - 1.2) { G.state = 'street'; G.t = 0; G.exit = node.exit; $('#shade').classList.add('on'); $('#hud').hidden = true; showPick(null); }
+  } else if (G.s > len - END_GAP) { G.state = 'uturn'; G.t = 0; G.turned = false; G.yaw0 = G.yaw; play('wrong', .7); toastMiss(); }
+}
+function toastMiss() {
+  const el = $('#toast'); el.children[0].textContent = t('dead'); el.children[1].textContent = G.miss ? t('missed') : '';
+  el.classList.toggle('plain', !G.miss); if (G.miss) drawSign(el.children[2], G.miss, true);
+  el.classList.add('on');
+}
+function uturn(dt) {
+  G.v *= Math.exp(-dt * 12); G.s += G.v * dt;
+  const k = clamp((G.t - .35) / .55, 0, 1);
+  G.yaw = G.yaw0 + Math.PI * k * k * (3 - 2 * k);
+  if (G.t < CONFIG.turnBackPause) return;
+  const e = G.e, key = G.key; enter(e, other(e, G.from), e.len - G.s); G.yaw = yawOf(heading(e, G.from));
+  G.state = 'run'; $('#toast').classList.remove('on');
+  if (key) { G.key = key; showPick(key, choices(st, e, other(e, G.from))[key].stairs); }
+}
+
+let slow = 0, frames = 0;
+function frame(now) {
+  raf = requestAnimationFrame(frame);
+  const real = (now - last) / 1000, dt = Math.min(.1, real); last = now;
+  // 重い端末では、描画の細かさを自動で下げる
+  if (real < .3) { slow += real; if (++frames === 45) { if (slow / 45 > .022 && dpr > .8) { dpr = Math.max(.8, dpr * .85); resize(); } slow = frames = 0; } }
+  G.t += dt; G.clock = (G.clock || 0) + dt;
+  if (G.state === 'brief' && G.t > 3) go();
+  if (G.state === 'run' || G.state === 'uturn') {
+    G.time -= dt;
+    if (G.state === 'run') run(dt); else uturn(dt);
+    if (G.time <= 0 && (G.state === 'run' || G.state === 'uturn')) { G.time = 0; G.state = 'late'; G.t = 0; play('leave', .8); $('#toast').classList.remove('on'); showPick(null); }
+    hud(dt);
+  }
+  if (G.state === 'late') { G.v *= Math.exp(-dt * 8); if (!G.turn && G.s < G.e.len - 4) G.s += G.v * dt; if (G.t > 1.3) return finish('late'); }
+  if (G.state === 'win') {
+    G.s = Math.min(G.e.len + 1.5, G.s + CONFIG.speed * .8 * dt);
+    if (G.t > .35 && !G.shut) { G.shut = true; play('door', .9); G.v = 0; }
+    world.setDoors(1 - clamp((G.t - .35) / .3, 0, 1)); if (G.t > 1.4) return finish('win');
+  }
+  if (G.state === 'street') { if (!streetStep()) return; } else pose(dt);
+  draw();
+}
+function hud(dt) {
+  const s = Math.max(0, G.time).toFixed(1);
+  if (s !== G.clockTxt) { $('#clock').textContent = G.clockTxt = s; $('#clock').classList.toggle('low', G.time < 10); }
+  if (G.time < 25) { G.breath = (G.breath || 0) - dt; if (G.breath < 0) { G.breath = .42 + G.time * .022; play('breath', clamp((28 - G.time) / 40, .1, .6), 1.25 - G.time * .01); } }
+}
+function pose(dt) {
+  let x, y, z;
+  if (G.turn) {
+    const u = Math.min(1, G.turn.u), n = st.nodes[G.locked.at], h0 = DIRS[heading(G.e, G.from)], h1 = DIRS[heading(G.locked.next, G.locked.at)], a = (1 - u) ** 2 * TURN_R, b = u * u * TURN_R;
+    x = n.x - h0[0] * a + h1[0] * b; z = n.z - h0[1] * a + h1[1] * b; y = n.y;
+    const y0 = yawOf(heading(G.e, G.from)); G.yaw = y0 + (G.locked.key === 'L' ? 1 : -1) * Math.PI / 2 * u;
+  } else {
+    [x, y, z] = posOn(G.e, G.from, G.s);
+    if (G.state === 'run') G.yaw = yawOf(heading(G.e, G.from));
+  }
+  const moving = G.state === 'win' ? (G.s < G.e.len + 1.4 ? 1 : 0) : clamp(G.v / CONFIG.speed, 0, 1), before = Math.floor(G.phase / Math.PI);
+  G.phase += dt * Math.PI * CONFIG.speed / 1.9 * moving;
+  if (Math.floor(G.phase / Math.PI) !== before && moving > .3) play(G.e.ya !== G.e.yb && Math.abs(G.s - G.e.len / 2) < 7 ? 'stair' : 'step', .55, .93 + Math.random() * .14);
+  runner.root.position.set(x, y, z); runner.root.rotation.y = G.yaw; runner.pose(G.phase, moving);
+  // カメラ：背中を追う。止まっているときは、板が画面に入るまで後ろへ引く
+  const at = other(G.e, G.from), sg = st.nodes[at].type === 'junction' ? G.e.len - G.s - 3.3 : 99;
+  let back = 4.2; if (G.stopped && sg > 0) back = clamp(10.5 - sg, 4.2, 9); if (G.state === 'uturn') back = 2.5; if (G.state === 'win') back = 7.5 + G.s - G.e.len;
+  G.back += (back - G.back) * Math.min(1, dt * 6);
+  let d = (G.yaw - G.camYaw) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2;
+  G.camYaw += d * (1 - Math.exp(-dt * 9)); G.camY += (y - G.camY) * (1 - Math.exp(-dt * 7));
+  const bob = opts.shake ? Math.abs(Math.sin(G.phase)) * CONFIG.shake * moving : 0;
+  camera.position.set(x + Math.sin(G.camYaw) * G.back, G.camY + 2.6 + bob, z + Math.cos(G.camYaw) * G.back);
+  camera.rotation.set(clamp((y - G.camY) * .12, -.14, .1), G.camYaw, 0);
+  const s = G.e.signs?.[at]; // 遠い板は無地で、近づくと読める
+  if (s) s.mesh.material.opacity = clamp((CONFIG.signFadeFar - (G.e.len - G.s - 3.3)) / (CONFIG.signFadeFar - CONFIG.signFadeNear), 0, 1);
+  world.updatePeople(dt, G.clock, x, z);
+}
+function streetStep() {
+  const T = G.t;
+  if (T < .28) return true;
+  if (scene !== street.scene) {
+    scene = street.scene; scene.add(runner.root); $('#shade').classList.remove('on'); stopLoop('hum'); play('shutter', .9);
+    camera.position.set(-.9, 2.1, 10.8); camera.rotation.set(.13, -.06, 0);
+  }
+  runner.root.position.set(0, .03, 2.6 + Math.min(1, (T - .28) * 1.6) * 1.6); runner.root.rotation.y = 0; runner.pose(T < .9 ? T * 11 : 0, T < .9 ? .7 : 0);
+  street.setShutter(clamp((T - .5) / 1.35, 0, 1));
+  if (T > 2.7) { draw(); finish('exit'); return false; }
+  return true;
+}
+function finish(kind) {
+  draw(); cancelAnimationFrame(raf); G.state = 'result'; stopLoop('hum'); $('#hud').hidden = true; showPick(null);
+  const sec = G.time.toFixed(1); let head, main, best = '';
+  if (kind === 'win') {
+    head = t('win'); main = t('left', { t: sec }); play('win', .9);
+    const b = Math.max(G.time, Number(store.get('best')) || 0); store.set('best', b); best = `${t('best')}: ${b.toFixed(1)}`;
+  } else {
+    head = kind === 'exit' ? t('out', { n: G.exit }) : t('late'); main = t('taxi', { y: (kind === 'exit' ? TAXI[G.exit] || 8640 : 5980).toLocaleString('en-US') }); play('lose', .8);
+  }
+  $('#rHead').textContent = head; $('#rMain').textContent = main; $('#rBest').textContent = best;
+  shareText = `${t('title')}\n${head}\n${main}`;
+  const miss = kind !== 'win' && G.missed; $('#rMiss').hidden = !miss; if (miss) drawSign($('#rMiss canvas'), miss, true);
+  show('result'); 
+}
+// 自動テスト用に状態だけを見せる
+window.shuden = { get state() { return { ...G }; }, get station() { return st; }, get info() { return { ...renderer.info.render, dpr }; } };
+boot();

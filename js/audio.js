@@ -1,0 +1,72 @@
+// 音はすべて起動時に波形を計算して AudioBuffer にしておく。遊んでいる間は再生するだけ。
+const SR = 22050;
+let ctx, master, muted = false;
+const buf = {}, loops = {};
+const rnd = () => Math.random() * 2 - 1;
+const tone = (f, t) => Math.sin(2 * Math.PI * f * t);
+
+function make(name, sec, fn) {
+  const b = ctx.createBuffer(1, Math.ceil(sec * SR), SR), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = fn(i / SR, i / d.length);
+  buf[name] = b;
+}
+const lowpass = a => { let y = 0; return x => (y += (x - y) * a); };
+const chime = (notes, gap, decay) => t => notes.reduce((s, f, i) => {
+  const u = t - i * gap;
+  return u < 0 ? s : s + (tone(f, u) + 0.3 * tone(f * 2, u)) * Math.exp(-u * decay) * Math.min(1, u * 200) * 0.22;
+}, 0);
+
+const RECIPES = [
+  () => { const l = lowpass(0.25); make('step', 0.12, t => (l(rnd()) * 1.2 + tone(95, t) * 0.6) * Math.exp(-t * 42)); },
+  () => { const l = lowpass(0.5); make('stair', 0.1, t => (l(rnd()) + tone(170, t) * 0.6) * Math.exp(-t * 50)); },
+  () => make('pick', 0.09, t => tone(880 + t * 3000, t) * Math.exp(-t * 45) * 0.35),
+  () => { const l = lowpass(0.12); make('turn', 0.3, (t, p) => l(rnd()) * Math.sin(Math.PI * p) * 0.9); },
+  () => make('wrong', 0.5, t => (Math.sign(tone(t < 0.18 ? 233 : 175, t)) * 0.13) * Math.min(1, (0.5 - t) * 12)),
+  () => { const l = lowpass(0.4); make('shutter', 1.7, (t, p) => {
+    const rattle = l(rnd()) * (0.35 + 0.35 * Math.max(0, tone(17, t))) * (p < 0.88 ? 1 : 0);
+    const u = t - 1.5; return rattle + (u > 0 ? (tone(62, u) + l(rnd()) * 0.8) * Math.exp(-u * 18) : 0); }); },
+  () => make('door', 0.7, (t, p) => (rnd() * 0.12 * (1 - p)) + (t > 0.45 ? tone(80, t) * Math.exp(-(t - 0.45) * 26) * 0.9 : 0)),
+  () => make('win', 1.8, chime([523, 659, 784, 1047], 0.13, 3.2)),
+  () => make('lose', 1.6, chime([392, 330, 262], 0.24, 3)),
+  () => make('go', 0.8, chime([659, 880], 0.14, 6)),
+  () => { const l = lowpass(0.02); make('leave', 2.6, (t, p) => (l(rnd()) * 5 + tone(90 + p * 160, t) * 0.12) * Math.sin(Math.PI * Math.min(1, p * 1.1))); },
+  () => { const l = lowpass(0.16), h = lowpass(0.05); make('breath', 0.42, (t, p) => { const n = rnd(); return (l(n) - h(n)) * Math.sin(Math.PI * p) ** 2 * 0.8; }); },
+  () => { // つなぎ目が分からない周期の、空調の低いうなり
+    const l = lowpass(0.03), n = 4 * SR, a = new Float32Array(n + SR); for (let i = 0; i < a.length; i++) a[i] = l(rnd());
+    make('hum', 4, t => { const i = Math.min(n - 1, Math.round(t * SR)), k = Math.min(1, i / SR);
+      return (a[i] * k + (i < SR ? a[n + i] * (1 - k) : 0)) * 1.1 + tone(100, t) * 0.02; }); },
+];
+
+/** 全部の音を用意する。1つできるたびに progress(0〜1) を呼ぶ */
+export async function loadAudio(progress) {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    ctx = new AC({ latencyHint: 'interactive' });
+    master = ctx.createGain(); master.gain.value = muted ? 0 : 0.8; master.connect(ctx.destination);
+    for (let i = 0; i < RECIPES.length; i++) {
+      RECIPES[i](); progress((i + 1) / RECIPES.length);
+      await new Promise(r => setTimeout(r));
+    }
+  } catch { ctx = null; }
+}
+/** 指を離した瞬間に呼ぶ（ブラウザは操作があるまで音を出せない） */
+export function unlock() { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); }
+export function setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : 0.8; }
+export function play(name, vol = 1, rate = 1) {
+  if (!ctx || muted || !buf[name] || ctx.state !== 'running') return;
+  const s = ctx.createBufferSource(), g = ctx.createGain();
+  s.buffer = buf[name]; s.playbackRate.value = rate; g.gain.value = vol;
+  s.connect(g).connect(master); s.start();
+}
+export function loop(name, vol) {
+  if (!ctx || loops[name]) return;
+  const s = ctx.createBufferSource(), g = ctx.createGain();
+  s.buffer = buf[name]; s.loop = true; g.gain.value = vol; s.connect(g).connect(master); s.start();
+  loops[name] = s;
+}
+export function stopLoop(name) { loops[name]?.stop(); delete loops[name]; }
+document.addEventListener('visibilitychange', () => {
+  if (!ctx) return;
+  if (document.hidden) ctx.suspend().catch(() => {}); else ctx.resume().catch(() => {});
+});

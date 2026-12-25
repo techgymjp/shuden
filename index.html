@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>終電ダッシュ | Last Train Dash</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="description" content="頼れるのは頭上の案内板だけ。駅を走り抜けて終電のホームへ飛び込む、1回1分の3Dゲーム。Read the signs, pick a passage, catch the last train.">
+<meta name="theme-color" content="#101c3d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="終電ダッシュ | Last Train Dash">
+<meta property="og:description" content="頼れるのは頭上の案内板だけ。Read the signs, catch the last train.">
+<meta property="og:url" content="https://techgymjp.github.io/shuden/">
+<meta property="og:image" content="https://techgymjp.github.io/shuden/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="lib/three.module.min.js">
+<link rel="modulepreload" href="lib/three.core.min.js">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud" hidden>
+  <div class="goal"><canvas id="goalBadge" width="96" height="96"></canvas><b id="goalNum"></b><span data-t="platform"></span></div>
+  <div class="clock" id="clock"></div>
+</div>
+<svg id="pick" viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0 32V-30M-26 -6L0 -32L26 -6"/></svg>
+<div id="toast" role="status"><strong></strong><p></p><canvas width="800" height="440"></canvas></div>
+<div id="shade"></div>
+
+<section id="loading" class="screen"><div class="bar"><i></i></div></section>
+
+<section id="title" class="screen" hidden>
+  <h1 data-t="title"></h1>
+  <div class="menu">
+    <button id="start" class="main" data-t="start"></button>
+    <button id="howBtn" data-t="how"></button>
+    <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><select id="lang" aria-label="Language"></select></label>
+  </div>
+</section>
+
+<section id="howto" class="screen" hidden>
+  <div class="card">
+    <h2 data-t="how"></h2>
+    <p data-t="hGoal"></p>
+    <p class="colors" data-t="hColor"></p>
+    <dl id="keys"></dl>
+    <p data-t="hWrong"></p>
+    <label class="switch"><span data-t="sound"></span><input type="checkbox" id="sound"></label>
+    <label class="switch"><span data-t="shake"></span><input type="checkbox" id="shake"></label>
+    <button id="howBack" class="main" data-t="back"></button>
+  </div>
+</section>
+
+<section id="brief" class="screen" hidden>
+  <canvas id="briefBadge" width="320" height="320"></canvas>
+  <p id="briefGoal"></p><p id="briefTime"></p>
+</section>
+
+<section id="result" class="screen" hidden>
+  <div class="card">
+    <h2 id="rHead"></h2>
+    <p id="rMain"></p><p id="rBest"></p>
+    <figure id="rMiss"><figcaption data-t="missed"></figcaption><canvas width="800" height="440"></canvas></figure>
+    <button id="again" class="main" data-t="again"></button>
+    <button id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></svg><span data-t="share"></span></button>
+    <button id="toTitle" class="quiet" data-t="toTitle"></button>
+    <small data-t="walk"></small>
+  </div>
+</section>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
