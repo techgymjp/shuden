@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildStation, choices, signModel, correctKey, other, reachable, floorY } from '../js/station.js';
+import { buildStation, choices, signModel, correctKey, other, reachable, floorY, overlaps, shortestPath } from '../js/station.js';
 import { CONFIG } from '../js/config.js';
 import { LANGS, KEYS, TABLE } from '../js/i18n.js';
-const st = buildStation();
+const SEEDS = Array.from({ length: 1500 }, (_, i) => i + 1), stations = SEEDS.map(s => buildStation(s));
+const every = fn => () => { for (const st of stations) try { fn(st); } catch (e) { e.message = `seed ${st.seed}: ${e.message}`; throw e; } };
 
-test('分かれ道は7回', () => assert.equal(Object.values(st.nodes).filter(n => n.type === 'junction').length, 7));
+test('分かれ道は7回', every(st => assert.equal(Object.values(st.nodes).filter(n => n.type === 'junction').length, 7)));
 
-test('案内板どおりに進むと、どこからでも必ずホームに着く', () => {
+test('案内板どおりに進むと、どこからでも必ずホームに着く', every(st => {
   for (const start of st.edges) for (const from of [start.a, start.b]) {
     let e = start, at = other(e, from), steps = 0;
     while (st.nodes[at].type === 'junction') {
@@ -18,9 +19,9 @@ test('案内板どおりに進むと、どこからでも必ずホームに着�
     }
     if (from === 'S') { assert.equal(at, 'G'); assert.equal(steps, 7); }
   }
-});
+}));
 
-test('案内板はうそをつかない', () => {
+test('案内板はうそをつかない', every(st => {
   for (const e of st.edges) for (const at of [e.a, e.b]) {
     if (st.nodes[at].type !== 'junction') continue;
     const ch = choices(st, e, at);
@@ -34,19 +35,29 @@ test('案内板はうそをつかない', () => {
       }
     }
   }
+}));
+
+test('通路は重ならない', every(st => assert.deepEqual(overlaps(st), [])));
+
+test('最短の道の長さは毎回同じ。間違えなければ必ず間に合う', every(st => {
+  const p = shortestPath(st), len = p.reduce((s, n, i) => i ? s + Math.hypot(n.x - p[i - 1].x, n.z - p[i - 1].z) : 0, 0);
+  assert.ok(Math.abs(len - 8 * CONFIG.corridor) < 1e-6);
+  assert.ok(len / CONFIG.speed < CONFIG.timeLimit - 10);
+}));
+
+test('出口番号とホーム番号はそれぞれ1つずつ', every(st => {
+  const N = Object.values(st.nodes);
+  for (const k of ['exit', 'platform']) { const v = N.map(n => n[k]).filter(x => x !== undefined); assert.ok(v.every(x => x >= 1 && x <= 9), k + v); assert.equal(new Set(v).size, v.length, k + v); }
+}));
+
+test('駅は毎回ちがい、番号が同じなら同じ駅になる', () => {
+  const shape = st => JSON.stringify(Object.values(st.nodes).map(n => [n.x, n.z, n.y, n.line, n.platform, n.exit]));
+  assert.ok(new Set(stations.map(shape)).size > 1490);
+  assert.equal(shape(buildStation(7)), shape(buildStation(7)));
+  assert.ok(new Set(stations.map(s => s.goal.line)).size === 7);
 });
 
-test('同じ高さの通路は重ならない', () => {
-  const box = e => { const a = st.nodes[e.a], b = st.nodes[e.b], w = 3.3;
-    return [Math.min(a.x, b.x) - w, Math.max(a.x, b.x) + w, Math.min(a.z, b.z) - w, Math.max(a.z, b.z) + w, Math.min(a.y, b.y), Math.max(a.y, b.y) + 5.8]; };
-  for (const e of st.edges) for (const f of st.edges) {
-    if (e.id >= f.id || [e.a, e.b].some(n => n === f.a || n === f.b)) continue;
-    const p = box(e), q = box(f);
-    assert.ok(!(p[0] < q[1] && q[0] < p[1] && p[2] < q[3] && q[2] < p[3] && p[4] < q[5] && q[4] < p[5]), `${e.a}-${e.b} / ${f.a}-${f.b}`);
-  }
-});
-
-test('床の高さは両端で一致', () => { for (const e of st.edges) { assert.equal(floorY(e, 0), e.ya); assert.equal(floorY(e, e.len), e.yb); } });
+test('床の高さは両端で一致', every(st => { for (const e of st.edges) { assert.equal(floorY(e, 0), e.ya); assert.equal(floorY(e, e.len), e.yb); } }));
 
 test('間違い1回で8〜12秒失う', () => {
   const loss = (2 * (CONFIG.corridor * CONFIG.deadEnd - 6)) / CONFIG.speed + CONFIG.turnBackPause;

@@ -3,9 +3,8 @@
 import { CONFIG } from './config.js';
 
 export const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // 北 東 南 西 (x,z)
-export const GOAL = { line: 3, platform: 4 };
 export const STAIR_RUN = 14;
-export const LEVEL = 6;
+export const LEVEL = 7;
 
 // 路線は色・形・番号の3つで区別する（すべて架空）
 export const LINES = {
@@ -18,42 +17,93 @@ export const LINES = {
   8: { color: '#1f8fc4', shape: 'circle' }, // 3号線とまぎらわしい
 };
 
-// 正しい道順。dir は次へ進む向き、drop は下り階段、wrong は間違いの道
-// platformsOnly: 路線の印がなく、ホーム番号だけの案内板
-const ROUTE = [
-  { id: 'S', dir: 0 },
-  { id: 'J1', dir: 1, wrong: [{ dir: 3, line: 1, platform: 1 }] },
-  { id: 'J2', dir: 0, wrong: [{ dir: 1, exit: 2 }, { dir: 2, line: 2, platform: 2 }] },
-  { id: 'J3', dir: 0, drop: true, wrong: [{ dir: 3, exit: 3 }, { dir: 1, line: 8, platform: 8 }] },
-  { id: 'J4', dir: 1, wrong: [{ dir: 3, line: 5, platform: 5 }, { dir: 0, exit: 5 }] },
-  { id: 'J5', dir: 2, platformsOnly: true, wrong: [{ dir: 1, line: 6, platform: 6 }, { dir: 0, exit: 4 }] },
-  { id: 'J6', dir: 1, wrong: [{ dir: 3, line: 4, platform: 7 }, { dir: 2, exit: 6 }] },
-  { id: 'J7', dir: 0, wrong: [{ dir: 1, exit: 7 }, { dir: 2, line: 3, platform: 3 }] },
-];
+const TURNS = 7;                           // 分かれ道の数
+const STEP = { L: 3, F: 0, R: 1 };
+const LOOKALIKE = { 1: 6, 6: 1, 3: 8, 8: 3 }; // 形が同じでまぎらわしい路線
 
-export function buildStation() {
+function random(seed) { // 同じ seed なら同じ駅になる乱数
+  let a = seed >>> 0;
+  const next = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const int = n => Math.floor(next() * n);
+  return { next, int, pick: a => a[int(a.length)], shuffle: a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = int(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; } };
+}
+
+/** 道順と間違いの道を決める。罠はどれも、番号か色を読めば見分けられる */
+function plan(r) {
+  const C = CONFIG.corridor, nine = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const line = Number(r.pick(Object.keys(LINES))), platform = 1 + r.int(8), sister = platform % 2 ? platform + 1 : platform - 1;
+  // まっすぐが正解の分かれ道は1〜2回。1回目は左右だけの、やさしい形にする
+  const ahead = r.shuffle([2, 3, 4, 5, 6, 7]).slice(0, 1 + r.int(2));
+  const blind = 4 + r.int(3), sisterAt = 5 + r.int(3); // ホーム番号だけの板／同じ路線の反対ホーム
+  const lens = r.shuffle([.82, .82, 1, 1, 1, 1.18, 1.18]); // 合計は毎回同じなので、最短の時間も同じ
+  const others = r.shuffle(Object.keys(LINES).map(Number).filter(l => l !== line));
+  const like = others.indexOf(LOOKALIKE[line]); if (like > 3) { const k = 1 + r.int(3); [others[k], others[like]] = [others[like], others[k]]; }
+  const platforms = r.shuffle(nine.filter(p => p !== platform && p !== sister)), exits = r.shuffle(nine.filter(n => n !== platform && n !== line));
+  const lineTrap = r.pick([2, 3].filter(n => n !== blind)), turns = [];
+  for (let i = 1; i <= TURNS; i++) {
+    const key = ahead.includes(i) ? 'F' : r.pick(['L', 'R']);
+    let wrong = r.shuffle(['L', 'F', 'R'].filter(k => k !== key));
+    if (i === 1) wrong = [key === 'L' ? 'R' : 'L'];
+    const useLine = i === sisterAt ? { line, platform: sister } : { line: others.pop(), platform: platforms.pop() };
+    const useExit = { exit: i === blind ? platform : i === lineTrap && line !== platform ? line : exits.pop() };
+    turns.push({ key, wrong: wrong.map((k, n) => ({ key: k, ...(n ? useExit : useLine) })), len: lens[i - 1] * C,
+      climb: key === 'F' && i < TURNS && r.next() < .75 ? r.pick([-1, -1, 1]) : 0, platformsOnly: i === blind, slot: r.int(3) });
+  }
+  return { line, platform, turns };
+}
+
+function assemble(p) {
   const nodes = {}, edges = [], C = CONFIG.corridor;
   const link = (a, b, dir, len) => {
     const e = { id: edges.length, a: a.id, b: b.id, dir, len, ya: a.y, yb: b.y };
     edges.push(e); a.links.push(e); b.links.push(e);
   };
-  const node = (id, x, z, y, extra) => (nodes[id] = { id, x, z, y, links: [], ...extra });
-  let cur = node('S', 0, 0, 0, { type: 'gate' });
-  ROUTE.forEach((r, i) => {
-    const [dx, dz] = DIRS[r.dir], last = i === ROUTE.length - 1;
-    if (r.wrong) cur.platformsOnly = !!r.platformsOnly;
-    for (const w of r.wrong || []) {
-      const [wx, wz] = DIRS[w.dir], L = C * CONFIG.deadEnd;
-      const leaf = node(`${r.id}-${w.dir}`, cur.x + wx * L, cur.z + wz * L, cur.y + (w.exit ? LEVEL : 0),
-        w.exit ? { type: 'exit', exit: w.exit } : { type: 'platform', line: w.line, platform: w.platform });
-      link(cur, leaf, w.dir, L);
+  const node = (from, dir, len, dy, id, extra) => (nodes[id] = { id, x: from.x + DIRS[dir][0] * len, z: from.z + DIRS[dir][1] * len, y: from.y + dy, links: [], ...extra });
+  const start = node({ x: 0, y: 0, z: 0 }, 0, 0, 0, 'S', { type: 'gate' });
+  let dir = 0, cur = node(start, 0, C, 0, 'J1', { type: 'junction' });
+  link(start, cur, 0, C);
+  p.turns.forEach((t, i) => {
+    cur.platformsOnly = t.platformsOnly; cur.slot = t.slot;
+    for (const w of t.wrong) {
+      const d = (dir + STEP[w.key]) % 4, L = C * CONFIG.deadEnd;
+      const leaf = node(cur, d, L, w.exit ? LEVEL : 0, `${cur.id}-${w.key}`, w.exit ? { type: 'exit', exit: w.exit } : { type: 'platform', line: w.line, platform: w.platform });
+      link(cur, leaf, d, L);
     }
-    const next = node(last ? 'G' : ROUTE[i + 1].id, cur.x + dx * C, cur.z + dz * C, cur.y - (r.drop ? LEVEL : 0),
-      last ? { type: 'goal', ...GOAL } : { type: 'junction' });
-    link(cur, next, r.dir, C);
-    cur = next;
+    dir = (dir + STEP[t.key]) % 4;
+    const last = i === TURNS - 1, next = node(cur, dir, t.len, t.climb * LEVEL, last ? 'G' : `J${i + 2}`, last ? { type: 'goal', line: p.line, platform: p.platform } : { type: 'junction' });
+    link(cur, next, dir, t.len); cur = next;
   });
-  return { nodes, edges };
+  return { nodes, edges, goal: { line: p.line, platform: p.platform } };
+}
+
+/** 重なっている通路の組。空なら歩ける駅 */
+export function overlaps(st) {
+  const HALF = 3.3, HIGH = 6.5, out = [];
+  const box = (a, b, w, e) => ({ e, v: [Math.min(a.x, b.x) - w, Math.max(a.x, b.x) + w, Math.min(a.z, b.z) - w, Math.max(a.z, b.z) + w, Math.min(a.y, b.y), Math.max(a.y, b.y) + HIGH] });
+  const all = st.edges.map(e => box(st.nodes[e.a], st.nodes[e.b], HALF, e));
+  all.push(box(st.nodes.G, st.nodes.G, 9, st.nodes.G.links[0])); // ホームは通路より広い
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+    const { e, v: p } = all[i], { e: f, v: q } = all[j];
+    if ([e.a, e.b].some(n => n === f.a || n === f.b)) continue;
+    if (p[0] < q[1] && q[0] < p[1] && p[2] < q[3] && q[2] < p[3] && p[4] < q[5] && q[4] < p[5]) out.push(`${e.a}-${e.b} / ${f.a}-${f.b}`);
+  }
+  return out;
+}
+
+/** 毎回ちがう駅を作る。通路が重なる形は捨てて作り直す */
+export function buildStation(seed = CONFIG.seed || 1 + Math.floor(Math.random() * 1e9)) {
+  const r = random(seed);
+  for (let i = 0; i < 5000; i++) {
+    const st = assemble(plan(r));
+    if (!overlaps(st).length) return Object.assign(st, { seed });
+  }
+  throw new Error('station: no layout');
+}
+
+/** 改札からホームまでの最短の道（節の並び） */
+export function shortestPath(st) {
+  const walk = (id, via) => { if (id === 'G') return [id]; for (const e of st.nodes[id].links) if (e !== via) { const p = walk(other(e, id), e); if (p) return [id, ...p]; } return null; };
+  return walk('S', null).map(id => st.nodes[id]);
 }
 
 export const other = (e, id) => (e.a === id ? e.b : e.a);
@@ -107,7 +157,7 @@ export function signModel(st, e, at) {
     const goal = rows.find(r => r.goal);
     const rest = rows.filter(r => r !== goal).slice(0, CONFIG.signRows - (goal ? 1 : 0));
     // 自分の路線がいつも先頭だと読まずに済むので、分かれ道ごとに位置を変える
-    if (goal) rest.splice((at.charCodeAt(1) * 2) % (rest.length + 1), 0, goal);
+    if (goal) rest.splice(node.slot % (rest.length + 1), 0, goal);
     cols.push({ key, stairs: ch[key].stairs, rows: rest });
   }
   return { cols, platformsOnly: node.platformsOnly };

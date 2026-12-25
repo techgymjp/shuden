@@ -1,6 +1,7 @@
 // 調整する数値はすべてここにまとめる。
 // 公開後もURLで試せる。例: ?speed=9&timeLimit=50
 export const CONFIG = {
+  seed: 0,              // 駅の番号。0なら毎回ちがう駅、数字を入れると同じ駅になる
   timeLimit: 60,        // 制限時間（秒）
   speed: 8,             // 走る速さ（m/秒）
   corridor: 44,         // 分かれ道から次の分かれ道までの長さ（m）。長いほど考える時間が増える
@@ -17,7 +18,7 @@ export const CONFIG = {
   mobilePixelRatio: 1.5,// スマホの描画の細かさの上限（重いときは自動で下がる）
   peoplePerCorridor: 3, // 通路ごとの通行人の数（スマホでは1人）
 };
-// 分かれ道の数と駅の形は station.js の ROUTE で変える。
+// 分かれ道の数と駅の作り方は station.js の TURNS と plan で変える。
 if (typeof location !== 'undefined') {
   for (const [k, v] of new URLSearchParams(location.search))
     if (Object.hasOwn(CONFIG, k) && Number(v) > 0) CONFIG[k] = Number(v);

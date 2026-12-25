@@ -7,13 +7,13 @@ export const LANGS = [
 ];
 export const KEYS = ['title', 'start', 'how', 'back', 'goal', 'limit', 'platform', 'exit', 'gate', 'closed',
   'hGoal', 'hColor', 'hWrong', 'gLR', 'aTurn', 'gUD', 'aStraight', 'gHold', 'aHold', 'sound', 'shake',
-  'dead', 'missed', 'win', 'left', 'out', 'taxi', 'late', 'best', 'again', 'share', 'copied', 'walk', 'toTitle'];
+  'dead', 'missed', 'win', 'left', 'out', 'taxi', 'late', 'best', 'again', 'share', 'copied', 'walk', 'toTitle', 'trail', 'shortest'];
 const RAW = {
 ja: `終電ダッシュ
 スタート
 遊び方
 もどる
-青い丸の{l}号線 {p}番ホームへ
+{l}号線 {p}番ホームへ
 終電まで{s}秒
 ホーム
 出口
@@ -42,12 +42,14 @@ ja: `終電ダッシュ
 シェア
 コピーしました
 本物の駅では歩きましょう
-タイトルへ`,
+タイトルへ
+あなたの足あと
+最短の道`,
 en: `Last Train Dash
 Start
 How to play
 Back
-Blue circle Line {l}, Platform {p}
+Line {l}, Platform {p}
 {s} seconds to the last train
 Platform
 Exit
@@ -76,12 +78,14 @@ Try again
 Share
 Copied
 At a real station, please walk
-Title screen`,
+Title screen
+Your footprints
+Shortest route`,
 es: `Corre al último tren
 Empezar
 Cómo se juega
 Volver
-Línea {l} (círculo azul), andén {p}
+Línea {l}, andén {p}
 {s} segundos para el último tren
 Andén
 Salida
@@ -110,12 +114,14 @@ Otra vez
 Compartir
 Copiado
 En una estación de verdad, camina
-Inicio`,
+Inicio
+Tus huellas
+Camino más corto`,
 pt: `Corra para o Último Trem
 Começar
 Como jogar
 Voltar
-Linha {l} (círculo azul), plataforma {p}
+Linha {l}, plataforma {p}
 {s} segundos para o último trem
 Plataforma
 Saída
@@ -144,12 +150,14 @@ De novo
 Compartilhar
 Copiado
 Em uma estação de verdade, ande
-Início`,
+Início
+Suas pegadas
+Caminho mais curto`,
 de: `Sprint zum letzten Zug
 Start
 Spielanleitung
 Zurück
-Linie {l} (blauer Kreis), Gleis {p}
+Linie {l}, Gleis {p}
 {s} Sekunden bis zum letzten Zug
 Gleis
 Ausgang
@@ -178,12 +186,14 @@ Nochmal
 Teilen
 Kopiert
 Im echten Bahnhof bitte gehen
-Startseite`,
+Startseite
+Deine Spuren
+Kürzester Weg`,
 fr: `Vite, le dernier train !
 Jouer
 Comment jouer
 Retour
-Ligne {l} (rond bleu), quai {p}
+Ligne {l}, quai {p}
 {s} secondes avant le dernier train
 Quai
 Sortie
@@ -212,12 +222,14 @@ Rejouer
 Partager
 Copié
 Dans une vraie gare, marchez
-Accueil`,
+Accueil
+Tes pas
+Chemin le plus court`,
 it: `Corsa all'ultimo treno
 Inizia
 Come si gioca
 Indietro
-Linea {l} (cerchio blu), binario {p}
+Linea {l}, binario {p}
 {s} secondi all'ultimo treno
 Binario
 Uscita
@@ -246,12 +258,14 @@ Riprova
 Condividi
 Copiato
 In una vera stazione, cammina
-Schermata iniziale`,
+Schermata iniziale
+Le tue orme
+Percorso più breve`,
 ko: `막차를 향해 달려라
 시작
 게임 방법
 뒤로
-파란 동그라미 {l}호선, {p}번 승강장
+{l}호선, {p}번 승강장
 막차까지 {s}초
 승강장
 출구
@@ -280,12 +294,14 @@ ko: `막차를 향해 달려라
 공유
 복사했습니다
 실제 역에서는 걸어 주세요
-첫 화면`,
+첫 화면
+내 발자국
+가장 짧은 길`,
 'zh-Hant': `末班車衝刺
 開始
 玩法說明
 返回
-前往藍色圓形{l}號線 {p}號月台
+前往{l}號線 {p}號月台
 距離末班車還有{s}秒
 月台
 出口
@@ -314,12 +330,14 @@ ko: `막차를 향해 달려라
 分享
 已複製
 在真正的車站請用走的
-回到首頁`,
+回到首頁
+你的足跡
+最短路線`,
 id: `Kejar Kereta Terakhir
 Mulai
 Cara bermain
 Kembali
-Jalur {l} (lingkaran biru), peron {p}
+Jalur {l}, peron {p}
 {s} detik lagi kereta terakhir
 Peron
 Keluar
@@ -348,12 +366,14 @@ Main lagi
 Bagikan
 Tersalin
 Di stasiun sungguhan, berjalanlah
-Layar awal`,
+Layar awal
+Jejak kakimu
+Rute terpendek`,
 ru: `Успей на последний поезд
 Начать
 Как играть
 Назад
-Линия {l} (синий круг), платформа {p}
+Линия {l}, платформа {p}
 До последнего поезда {s} с
 Платформа
 Выход
@@ -382,12 +402,14 @@ ru: `Успей на последний поезд
 Поделиться
 Скопировано
 На настоящей станции не бегайте
-На главную`,
+На главную
+Твои следы
+Кратчайший путь`,
 vi: `Chạy kịp chuyến tàu cuối
 Bắt đầu
 Cách chơi
 Quay lại
-Tuyến {l} (hình tròn xanh dương), sân ga {p}
+Tuyến {l}, sân ga {p}
 Còn {s} giây đến chuyến tàu cuối
 Sân ga
 Lối ra
@@ -416,12 +438,14 @@ Chơi lại
 Chia sẻ
 Đã sao chép
 Ở nhà ga thật, hãy đi bộ
-Màn hình chính`,
+Màn hình chính
+Dấu chân của bạn
+Đường ngắn nhất`,
 tr: `Son Trene Koş
 Başla
 Nasıl oynanır
 Geri
-{l} numaralı hat (mavi daire), peron {p}
+{l} numaralı hat, peron {p}
 Son trene {s} saniye
 Peron
 Çıkış
@@ -450,12 +474,14 @@ Tekrar oyna
 Paylaş
 Kopyalandı
 Gerçek istasyonda lütfen yürü
-Ana ekran`,
+Ana ekran
+Ayak izlerin
+En kısa yol`,
 th: `วิ่งให้ทันรถไฟเที่ยวสุดท้าย
 เริ่ม
 วิธีเล่น
 กลับ
-สาย {l} (วงกลมสีน้ำเงิน) ชานชาลา {p}
+สาย {l} ชานชาลา {p}
 อีก {s} วินาทีรถไฟเที่ยวสุดท้ายจะออก
 ชานชาลา
 ทางออก
@@ -484,12 +510,14 @@ th: `วิ่งให้ทันรถไฟเที่ยวสุดท้
 แชร์
 คัดลอกแล้ว
 ในสถานีจริงโปรดเดิน
-หน้าแรก`,
+หน้าแรก
+รอยเท้าของคุณ
+ทางที่สั้นที่สุด`,
 ar: `الحق بالقطار الأخير
 ابدأ
 طريقة اللعب
 رجوع
-الخط {l} (الدائرة الزرقاء)، الرصيف {p}
+الخط {l}، الرصيف {p}
 {s} ثانية على القطار الأخير
 رصيف
 مخرج
@@ -518,12 +546,14 @@ ar: `الحق بالقطار الأخير
 مشاركة
 تم النسخ
 في المحطات الحقيقية، امشِ ولا تركض
-الشاشة الرئيسية`,
+الشاشة الرئيسية
+آثار خطواتك
+أقصر طريق`,
 hi: `आख़िरी ट्रेन की दौड़
 शुरू करें
 कैसे खेलें
 वापस
-नीला गोला लाइन {l}, प्लेटफ़ॉर्म {p}
+लाइन {l}, प्लेटफ़ॉर्म {p}
 आख़िरी ट्रेन में {s} सेकंड
 प्लेटफ़ॉर्म
 निकास
@@ -552,12 +582,14 @@ hi: `आख़िरी ट्रेन की दौड़
 शेयर करें
 कॉपी हो गया
 असली स्टेशन पर चलकर जाएँ
-मुख्य स्क्रीन`,
+मुख्य स्क्रीन
+आपके क़दमों के निशान
+सबसे छोटा रास्ता`,
 bn: `শেষ ট্রেন ধরার দৌড়
 শুরু
 কীভাবে খেলবেন
 ফিরে যান
-নীল বৃত্ত লাইন {l}, প্ল্যাটফর্ম {p}
+লাইন {l}, প্ল্যাটফর্ম {p}
 শেষ ট্রেনের বাকি {s} সেকেন্ড
 প্ল্যাটফর্ম
 বাহির
@@ -586,12 +618,14 @@ bn: `শেষ ট্রেন ধরার দৌড়
 শেয়ার
 কপি হয়েছে
 আসল স্টেশনে হেঁটে চলুন
-মূল পর্দা`,
+মূল পর্দা
+আপনার পায়ের ছাপ
+সবচেয়ে ছোট পথ`,
 ur: `آخری ٹرین کی دوڑ
 شروع کریں
 کھیلنے کا طریقہ
 واپس
-نیلا دائرہ لائن {l}، پلیٹ فارم {p}
+لائن {l}، پلیٹ فارم {p}
 آخری ٹرین میں {s} سیکنڈ
 پلیٹ فارم
 باہر
@@ -620,12 +654,14 @@ ur: `آخری ٹرین کی دوڑ
 شیئر کریں
 کاپی ہو گیا
 اصلی اسٹیشن پر پیدل چلیں
-مرکزی اسکرین`,
+مرکزی اسکرین
+آپ کے قدموں کے نشان
+سب سے چھوٹا راستہ`,
 sw: `Kimbilia Treni ya Mwisho
 Anza
 Jinsi ya kucheza
 Rudi
-Njia {l} (duara la bluu), jukwaa {p}
+Njia {l}, jukwaa {p}
 Sekunde {s} hadi treni ya mwisho
 Jukwaa
 Kutoka
@@ -654,12 +690,14 @@ Cheza tena
 Shiriki
 Imenakiliwa
 Kwenye kituo halisi, tembea
-Mwanzo`,
+Mwanzo
+Nyayo zako
+Njia fupi zaidi`,
 ta: `கடைசி ரயிலைப் பிடி
 தொடங்கு
 விளையாடும் முறை
 திரும்பு
-நீல வட்டம் பாதை {l}, நடைமேடை {p}
+பாதை {l}, நடைமேடை {p}
 கடைசி ரயிலுக்கு {s} வினாடிகள்
 நடைமேடை
 வெளியேறு
@@ -688,7 +726,9 @@ ta: `கடைசி ரயிலைப் பிடி
 பகிர்
 நகலெடுக்கப்பட்டது
 உண்மையான நிலையத்தில் நடந்து செல்லுங்கள்
-முதல் திரை`,
+முதல் திரை
+உங்கள் காலடித் தடங்கள்
+மிகக் குறுகிய வழி`,
 };
 export const TABLE = {};
 for (const [code] of LANGS) {

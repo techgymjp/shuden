@@ -1,22 +1,23 @@
 import * as THREE from '../lib/three.module.min.js';
 import { CONFIG } from './config.js';
-import { buildStation, choices, correctKey, other, heading, floorY, DIRS, GOAL } from './station.js';
+import { buildStation, choices, correctKey, other, heading, floorY, DIRS, shortestPath } from './station.js';
 import { LANGS, t, setLang, detectLang, isRTL, getLang } from './i18n.js';
 import { loadAudio, unlock, setMuted, play, loop, stopLoop } from './audio.js';
 import { badge, drawSign } from './sign.js';
-import { buildWorld, buildRunner, buildStreet, yawOf } from './world.js';
+import { drawMap, lengthOf } from './map.js';
+import { buildWorld, buildRunner, buildStreet, plain, yawOf } from './world.js';
 
 const $ = s => document.querySelector(s);
 const mobile = matchMedia('(hover: none) and (pointer: coarse)').matches;
 const store = { get(k) { try { return localStorage.getItem('shuden.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('shuden.' + k, v); } catch { /* 保存できなくても遊べる */ } } };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const opts = { sound: store.get('sound') !== '0', shake: store.get('shake') ? store.get('shake') === '1' : !calm };
-const TAXI = { 2: 6420, 3: 7180, 4: 8640, 5: 9300, 6: 10260, 7: 11840 };
+const TAXI = [5980, 5420, 6420, 7180, 8640, 9300, 10260, 11840, 7760, 12500]; // [間に合わなかったとき, 1番出口, 2番出口, …]
 const TURN_R = 2.5, END_GAP = 6;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const show = id => { for (const s of document.querySelectorAll('.screen')) { s.hidden = s.id !== id; s.scrollTop = 0; } };
 
-let renderer, camera, st, world, runner, street, scene, G = { state: 'loading' }, last = 0, raf = 0;
+let renderer, camera, st, world, runner, street, scene, G = { state: 'loading' }, last = 0, raf = 0, mapRaf = 0, fresh = false;
 
 // ---------------------------------------------------------------- 起動
 async function boot() {
@@ -29,14 +30,19 @@ async function boot() {
   prog(.1);
   await loadAudio(p => prog(.1 + p * .6)); // 音が全部そろうまでタイトルを出さない
   camera = new THREE.PerspectiveCamera(70, 1, .1, 120); camera.rotation.order = 'YXZ';
-  st = buildStation(); world = buildWorld(st, mobile); street = buildStreet(); runner = buildRunner(world.plain);
-  prog(.85); await new Promise(r => setTimeout(r));
-  // 走っている途中で引っかからないように、絵とシェーダーを先に送っておく
-  for (const x of [...world.textures, street.tex]) renderer.initTexture(x);
-  for (const k in world.chunks) world.chunks[k].visible = true;
-  world.scene.add(runner.root); resize(); renderer.render(world.scene, camera); renderer.render(street.scene, camera);
-  prog(1);
+  street = buildStreet(); runner = buildRunner(plain); renderer.initTexture(street.tex); resize(); renderer.render(street.scene, camera);
+  prog(.8); await new Promise(r => setTimeout(r));
+  newStation(); prog(1);
   setupUI(); applyLang(); toTitle();
+}
+/** 新しい駅を作り、走っている途中で引っかからないように絵と形を先に送っておく */
+function newStation() {
+  world?.dispose();
+  st = buildStation(); world = buildWorld(st, mobile); fresh = true;
+  for (const x of world.textures) renderer.initTexture(x);
+  for (const k in world.chunks) { world.chunks[k].visible = true; world.chunks[k].traverse(o => { o.frustumCulled = false; }); }
+  world.scene.add(runner.root); renderer.render(world.scene, camera);
+  world.scene.traverse(o => { o.frustumCulled = true; });
 }
 let dpr = mobile ? Math.min(devicePixelRatio, CONFIG.mobilePixelRatio) : Math.min(devicePixelRatio, 2);
 function resize() {
@@ -65,8 +71,6 @@ function setupUI() {
   for (const [c, n] of LANGS) $('#lang').add(new Option(n, c));
   $('#lang').value = getLang();
   $('#lang').onchange = e => { store.set('lang', setLang(e.target.value)); applyLang(); world.redraw(); draw(); };
-  for (const id of ['#goalBadge', '#briefBadge']) { const cv = $(id), w = cv.width; badge(cv.getContext('2d'), GOAL.line, w / 2, w / 2, w * .42); }
-  $('#goalNum').textContent = GOAL.platform;
   const click = (id, fn) => { $(id).onclick = () => { unlock(); play('pick', .6); fn(); }; };
   click('#start', begin); click('#again', begin); click('#howBtn', () => show('howto')); click('#howBack', () => show('title')); click('#toTitle', toTitle);
   $('#share').onclick = share;
@@ -80,17 +84,21 @@ function setupUI() {
   setupInput();
 }
 function toTitle() {
+  cancelAnimationFrame(mapRaf);
   G = { state: 'title' }; scene = world.scene; scene.add(runner.root); world.show(st.edges[0]); world.setDoors(1);
   $('#hud').hidden = true; show('title');
   runner.root.position.set(.3, 0, -9); runner.root.rotation.y = .12; runner.pose(1.25, 1);
-  camera.position.set(-1.5, 1.35, -14.2); camera.rotation.set(.1, Math.PI + .3, 0); world.updatePeople(0, 1, 0, 0); draw();
+  camera.position.set(-1.5, 1.35, -14.2); camera.rotation.set(.1, Math.PI + .3, 0); world.updatePeople(0, 1, 0, 0); world.clearView(camera.position); draw();
   stopLoop('hum');
 }
-let shareText = '';
+let shareText = '', shareFile = null;
 async function share() {
   unlock();
   const url = location.origin + location.pathname;
-  if (navigator.share && mobile) { try { await navigator.share({ title: t('title'), text: shareText, url }); } catch { /* 取り消し */ } return; }
+  if (navigator.share && mobile) { try {
+    const pic = { files: [shareFile], text: `${shareText}\n${url}` };
+    await navigator.share(shareFile && navigator.canShare?.(pic) ? pic : { title: t('title'), text: shareText, url });
+  } catch { /* 取り消し */ } return; }
   const s = `${shareText}\n${url}`;
   try { await navigator.clipboard.writeText(s); } catch {
     const a = document.createElement('textarea'); a.value = s; document.body.append(a); a.select(); document.execCommand('copy'); a.remove();
@@ -140,12 +148,17 @@ function showPick(key, stairs) {
 }
 
 // ---------------------------------------------------------------- 1回の流れ
-function begin() {
-  document.activeElement?.blur();
+async function begin() {
+  document.activeElement?.blur(); cancelAnimationFrame(raf); cancelAnimationFrame(mapRaf); G = { state: 'wait' };
+  if (!fresh) { $('#shade').classList.add('on'); show(''); await new Promise(r => setTimeout(r, 240)); newStation(); }
+  fresh = false; const goal = st.goal;
+  for (const id of ['#goalBadge', '#briefBadge']) { const cv = $(id), w = cv.width, c = cv.getContext('2d'); c.clearRect(0, 0, w, w); badge(c, goal.line, w / 2, w / 2, w * .4); }
+  $('#goalNum').textContent = goal.platform;
   scene = world.scene; scene.add(runner.root); runner.root.visible = true; world.setDoors(1);
-  G = { state: 'brief', t: 0, time: CONFIG.timeLimit, e: st.edges[0], from: 'S', s: 6, v: 0, key: null, press: null, miss: null, phase: 0, back: 4.2, camY: 0, clockTxt: '' };
+  G = { state: 'brief', t: 0, time: CONFIG.timeLimit, e: st.edges[0], from: 'S', s: 6, v: 0, key: null, press: null, miss: null, phase: 0, back: 4.2, camY: 0, clockTxt: '', trail: [] };
+  G.trail.push(posOn(G.e, 'S', G.s));
   G.yaw = G.camYaw = yawOf(G.e.dir); world.show(G.e);
-  $('#briefGoal').textContent = t('goal', { l: GOAL.line, p: GOAL.platform }); $('#briefTime').textContent = t('limit', { s: CONFIG.timeLimit });
+  $('#briefGoal').textContent = t('goal', { l: goal.line, p: goal.platform }); $('#briefTime').textContent = t('limit', { s: CONFIG.timeLimit });
   $('#hud').hidden = true; $('#toast').classList.remove('on'); $('#shade').classList.remove('on'); showPick(null); show('brief');
   loop('hum', .35); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
 }
@@ -157,11 +170,13 @@ const posOn = (e, from, s) => {
 };
 function lockTurn() { // 分かれ道に入った。もう選び直せない
   const at = other(G.e, G.from), ch = choices(st, G.e, at), key = ch[G.key] ? G.key : 'F', model = G.e.signs[at].model, right = correctKey(model);
-  if (right && key !== right) { G.miss = model; G.missed = model; } else if (key === right) G.miss = null;
+  if (right && key !== right) G.miss = model; else if (key === right) G.miss = null;
   G.locked = { key, next: ch[key].edge, at };
   if (key !== 'F') { G.turn = { u: 0 }; play('turn', .6); }
 }
-function enter(next, at, s) { G.e = next; G.from = at; G.s = s; G.turn = G.locked = null; G.key = null; showPick(null); world.show(next); }
+function enter(next, at, s) {
+  G.trail.push(next === G.e ? posOn(G.e, G.from, G.s) : posOn(next, at, 0)); // 足あと
+  G.e = next; G.from = at; G.s = s; G.turn = G.locked = null; G.key = null; showPick(null); world.show(next); }
 
 function run(dt) {
   const len = G.e.len, at = other(G.e, G.from), node = st.nodes[at], junction = node.type === 'junction';
@@ -187,8 +202,8 @@ function run(dt) {
     if (G.s > len - 1.2) { G.state = 'street'; G.t = 0; G.exit = node.exit; $('#shade').classList.add('on'); $('#hud').hidden = true; showPick(null); }
   } else if (G.s > len - END_GAP) { G.state = 'uturn'; G.t = 0; G.turned = false; G.yaw0 = G.yaw; play('wrong', .7); toastMiss(); }
 }
-function toastMiss() {
-  const el = $('#toast'); el.children[0].textContent = t('dead'); el.children[1].textContent = G.miss ? t('missed') : '';
+function toastMiss(head = t('dead')) {
+  const el = $('#toast'); el.children[0].textContent = head; el.children[1].textContent = G.miss ? t('missed') : '';
   el.classList.toggle('plain', !G.miss); if (G.miss) drawSign(el.children[2], G.miss, true);
   el.classList.add('on');
 }
@@ -253,6 +268,7 @@ function pose(dt) {
   const bob = opts.shake ? Math.abs(Math.sin(G.phase)) * CONFIG.shake * moving : 0;
   camera.position.set(x + Math.sin(G.camYaw) * G.back, G.camY + 2.6 + bob, z + Math.cos(G.camYaw) * G.back);
   camera.rotation.set(clamp((y - G.camY) * .12, -.14, .1), G.camYaw, 0);
+  world.clearView(camera.position);
   const s = G.e.signs?.[at]; // 遠い板は無地で、近づくと読める
   if (s) s.mesh.material.opacity = clamp((CONFIG.signFadeFar - (G.e.len - G.s - 3.3)) / (CONFIG.signFadeFar - CONFIG.signFadeNear), 0, 1);
   world.updatePeople(dt, G.clock, x, z);
@@ -266,7 +282,8 @@ function streetStep() {
   }
   runner.root.position.set(0, .03, 2.6 + Math.min(1, (T - .28) * 1.6) * 1.6); runner.root.rotation.y = 0; runner.pose(T < .9 ? T * 11 : 0, T < .9 ? .7 : 0);
   street.setShutter(clamp((T - .5) / 1.35, 0, 1));
-  if (T > 2.7) { draw(); finish('exit'); return false; }
+  if (T > 1.9 && G.miss && !G.told) { G.told = true; toastMiss(t('out', { n: G.exit })); }
+  if (T > (G.miss ? 4 : 2.7)) { $('#toast').classList.remove('on'); draw(); finish('exit'); return false; }
   return true;
 }
 function finish(kind) {
@@ -276,12 +293,31 @@ function finish(kind) {
     head = t('win'); main = t('left', { t: sec }); play('win', .9);
     const b = Math.max(G.time, Number(store.get('best')) || 0); store.set('best', b); best = `${t('best')}: ${b.toFixed(1)}`;
   } else {
-    head = kind === 'exit' ? t('out', { n: G.exit }) : t('late'); main = t('taxi', { y: (kind === 'exit' ? TAXI[G.exit] || 8640 : 5980).toLocaleString('en-US') }); play('lose', .8);
+    head = kind === 'exit' ? t('out', { n: G.exit }) : t('late'); main = t('taxi', { y: TAXI[kind === 'exit' ? G.exit : 0].toLocaleString('en-US') }); play('lose', .8);
   }
   $('#rHead').textContent = head; $('#rMain').textContent = main; $('#rBest').textContent = best;
   shareText = `${t('title')}\n${head}\n${main}`;
-  const miss = kind !== 'win' && G.missed; $('#rMiss').hidden = !miss; if (miss) drawSign($('#rMiss canvas'), miss, true);
-  show('result'); 
+  show('result'); showMap(kind, head, main);
+}
+/** 上から見た地図に、最短の道と足あとを重ねる */
+function showMap(kind, head, main) {
+  const trail = [...G.trail, G.turn ? posOn(G.locked.next, G.locked.at, 0) : posOn(G.e, G.from, Math.min(G.s, G.e.len))];
+  const best = shortestPath(st).map(n => [n.x, n.y, n.z]); best[0] = trail[0];
+  const m = p => `${Math.round(lengthOf(p))} m`, cv = $('#rMap'), data = { st, trail, best, kind };
+  $('#rTrail').textContent = m(trail); $('#rShort').textContent = m(best);
+  // シェア用の絵は先に作っておく（押した瞬間に渡さないと開かない端末がある）
+  shareFile = null;
+  const pic = document.createElement('canvas'); pic.width = pic.height = 1080; const c = pic.getContext('2d'), map = document.createElement('canvas');
+  drawMap(map, data, 1);
+  c.fillStyle = '#101c3d'; c.fillRect(0, 0, 1080, 1080); c.textAlign = 'center'; c.textBaseline = 'middle';
+  const line = (s, y, size, color) => { c.font = `900 ${size}px system-ui,sans-serif`; const w = c.measureText(s).width; if (w > 980) c.font = `900 ${size * 980 / w}px system-ui,sans-serif`; c.fillStyle = color; c.fillText(s, 540, y); };
+  line(t('title'), 80, 58, '#fff'); line(head, 176, 62, '#ffd400'); line(main, 256, 50, '#fff');
+  const k = Math.min(1020 / map.width, 740 / map.height); c.drawImage(map, 540 - map.width * k / 2, 680 - map.height * k / 2, map.width * k, map.height * k);
+  pic.toBlob(b => { if (b) try { shareFile = new File([b], 'last-train.png', { type: 'image/png' }); } catch { /* 絵なしで共有する */ } });
+  if (calm) return drawMap(cv, data, 1);
+  const t0 = performance.now(), dur = 1200 + trail.length * 130;
+  const step = now => { const p = clamp((now - t0) / dur, 0, 1); drawMap(cv, data, p); if (p < 1) mapRaf = requestAnimationFrame(step); };
+  cancelAnimationFrame(mapRaf); step(t0);
 }
 // 自動テスト用に状態だけを見せる
 window.shuden = { get state() { return { ...G }; }, get station() { return st; }, get info() { return { ...renderer.info.render, dpr }; } };

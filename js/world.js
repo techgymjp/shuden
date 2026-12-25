@@ -4,7 +4,7 @@ import { CONFIG } from './config.js';
 import { DIRS, STAIR_RUN, LINES, floorY, other, heading, signModel } from './station.js';
 import { drawSign, drawPlate, drawExit, NAVY } from './sign.js';
 
-export const W = 3.2, H = 5.8;             // 通路の半分の幅、天井の高さ
+export const W = 3.2, H = 6.4;             // 通路の半分の幅、天井の高さ
 export const FOG = new THREE.Color('#e9efe8');
 const col = new THREE.Color();
 const C = { floor: '#cfd3cd', ceil: '#eef1ec', wall: '#f4f1e4', tile: '#3f9c96', band: '#f7f7f2', light: '#ffffff', tact: '#c9b46c', rib: '#dcdccf', step: '#bfc5c2', riser: '#8e9a9b' };
@@ -51,11 +51,14 @@ function canvasTex(w, h, draw) {
   const x = new THREE.CanvasTexture(cv); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; x.userData = { draw }; return x;
 }
 
+const opt = { vertexColors: true, side: THREE.DoubleSide };
+export const plain = new THREE.MeshBasicMaterial(opt);
+let tiled;
+
 export function buildWorld(st, mobile) {
   const scene = new THREE.Scene(); scene.background = FOG; scene.fog = new THREE.Fog(FOG, 26, 82);
-  const opt = { vertexColors: true, side: THREE.DoubleSide };
-  const plain = new THREE.MeshBasicMaterial(opt), tiled = new THREE.MeshBasicMaterial({ ...opt, map: tileTexture() });
-  const chunks = {}, textures = [], people = [], doors = [];
+  tiled ||= new THREE.MeshBasicMaterial({ ...opt, map: tileTexture() });
+  const chunks = {}, textures = [], people = [], doors = [], boards = [];
   const chunk = id => (chunks[id] = Object.assign(new THREE.Group(), { visible: false }));
 
   // ---- 通路 ----
@@ -151,7 +154,7 @@ export function buildWorld(st, mobile) {
     // 電車（ドアは中央）
     const G = new Geo(), tb = (s, side, h, w, hh, d, c) => G.add(BOX, c, ...at(s, side, y + h), ry, w, hh, d);
     for (const s of [-1, 1]) {
-      tb(b + .1, s * 4, 1.8, 6, 3.6, .2, '#e8eef2'); tb(b - .02, s * 4, .75, 6, .5, .06, LINES[3].color); tb(b - .02, s * 4, 3.3, 6, .2, .06, LINES[3].color);
+      tb(b + .1, s * 4, 1.8, 6, 3.6, .2, '#e8eef2'); tb(b - .02, s * 4, .75, 6, .5, .06, LINES[n.line].color); tb(b - .02, s * 4, 3.3, 6, .2, .06, LINES[n.line].color);
       for (const w of [2.1, 3.9, 5.7]) { tb(b - .02, s * w, 2, 1.4, 1.2, .06, '#ffeebb'); tb(b - .06, s * w, 1.62, .7, .5, .04, '#5c6f94'); }
     }
     tb(b + .1, 0, 3.15, 2, .9, .2, '#e8eef2'); tb(b + 1.6, 0, 0, 14, .1, 3, '#b9bfc2'); tb(b + 3, 0, 1.6, 14, 3.4, .1, '#fff6dc');
@@ -186,11 +189,12 @@ export function buildWorld(st, mobile) {
     for (const e of n.links) {
       const h = heading(e, other(e, n.id)), [dx, dz] = DIRS[h], sw = CONFIG.signWidth, sh = sw * .55, cy = y + H - .1 - sh / 2;
       const px = n.x - dx * (W + .1), pz = n.z - dz * (W + .1), ry = yawOf(h);
-      P.add(BOX, NAVY, px + dx * .08, cy, pz + dz * .08, ry, sw + .12, sh + .12, .1);
-      for (const s of [-1, 1]) P.add(BOX, '#6d7886', px + dx * .08 - dz * s * 1.8, cy + sh / 2 + .05, pz + dz * .08 + dx * s * 1.8, 0, .06, .3, .06);
+      const board = new THREE.Group(), B = new Geo(); boards.push({ board, x: px, z: pz, dx, dz }); g.add(board);
+      B.add(BOX, NAVY, px + dx * .08, cy, pz + dz * .08, ry, sw + .12, sh + .12, .1);
+      for (const s of [-1, 1]) B.add(BOX, '#6d7886', px + dx * .08 - dz * s * 1.8, cy + sh / 2 + .05, pz + dz * .08 + dx * s * 1.8, 0, .06, .3, .06);
       const model = signModel(st, e, n.id), tx = canvasTex(800, 440, cv => drawSign(cv, model)); textures.push(tx);
       const m = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshBasicMaterial({ map: tx, transparent: true, fog: false }));
-      m.position.set(px, cy, pz); m.rotation.y = ry; g.add(m);
+      m.position.set(px, cy, pz); m.rotation.y = ry; board.add(B.mesh(plain), m);
       e.signs ||= {}; e.signs[n.id] = { mesh: m, model };
     }
     g.add(P.mesh(plain), T.mesh(tiled)); scene.add(g);
@@ -231,7 +235,14 @@ export function buildWorld(st, mobile) {
     }
   }
   const redraw = () => textures.forEach(x => { x.userData.draw(x.image); x.needsUpdate = true; });
-  return { scene, show, setDoors, updatePeople, textures, redraw, chunks, plain };
+  /** 板は字の見える側からだけ見せる。裏側と、通り過ぎる直前の板は視界をふさぐので隠す */
+  const clearView = c => { for (const b of boards) b.board.visible = (b.x - c.x) * b.dx + (b.z - c.z) * b.dz > 3.2; };
+  /** 次の駅を作る前に、この駅のぶんのメモリを返す */
+  function dispose() {
+    scene.traverse(o => { if (!o.isMesh) return; o.geometry.dispose(); if (o.material !== plain && o.material !== tiled) o.material.dispose(); });
+    for (const x of textures) { x.dispose(); x.image.width = x.image.height = 0; }
+  }
+  return { scene, show, setDoors, updatePeople, textures, redraw, chunks, clearView, dispose };
 }
 
 /** 走る人。橙の上着、なびく襟巻き、背中の鞄 */
