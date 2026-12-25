@@ -4,5 +4,5 @@
     <string name="title_activity_main">Last Train Dash</string>
     <string name="package_name">jp.techgym.shuden</string>
     <string name="custom_url_scheme">jp.techgym.shuden</string>
-    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+    <string name="admob_app_id">ca-app-pub-6411535997477460~9827463405</string>
 </resources>

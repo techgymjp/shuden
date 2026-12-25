@@ -11,7 +11,7 @@ export const Ads = (() => {
         banner: 'ca-app-pub-3940256099942544/9214589741',
       },
       // AdMob に登録したら、もらった ID を入れる。空の種類は本番では出さない
-      production: { interstitial: '', rewarded: '', banner: '' },
+      production: { interstitial: '', rewarded: '', banner: 'ca-app-pub-6411535997477460/8807034934' },
     },
   };
   const RETRY_MS = 20000;      // 読み込みに失敗したら少し待って再挑戦する
