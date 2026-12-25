@@ -146,17 +146,17 @@ function toTitle() {
 let shareText = '', shareFile = null;
 const base64 = f => new Promise(done => { const r = new FileReader(); r.onload = () => done(r.result.split(',')[1]); r.onerror = () => done(''); r.readAsDataURL(f); });
 async function share() {
-  unlock();
+  unlock(); const text = `${shareText}\n#techgym`; // どの言語にも同じハッシュタグを1つ
   const url = APP ? 'https://techgymjp.github.io/shuden/' : location.origin + location.pathname;
   if (APP) { try { // 絵を一時フォルダへ書き出してから、共有メニューに渡す
     const pic = shareFile && await plugin('Filesystem').writeFile({ path: 'last-train.png', data: await base64(shareFile), directory: 'CACHE' }).catch(() => null);
-    await plugin('Share').share({ text: `${shareText}\n${url}`, ...(pic ? { files: [pic.uri] } : {}) });
+    await plugin('Share').share({ text: `${text}\n${url}`, ...(pic ? { files: [pic.uri] } : {}) });
   } catch { /* 取り消し */ } return; }
   if (navigator.share && mobile) { try {
-    const pic = { files: [shareFile], text: `${shareText}\n${url}` };
-    await navigator.share(shareFile && navigator.canShare?.(pic) ? pic : { title: t('title'), text: shareText, url });
+    const pic = { files: [shareFile], text: `${text}\n${url}` };
+    await navigator.share(shareFile && navigator.canShare?.(pic) ? pic : { title: t('title'), text, url });
   } catch { /* 取り消し */ } return; }
-  const s = `${shareText}\n${url}`;
+  const s = `${text}\n${url}`;
   try { await navigator.clipboard.writeText(s); } catch {
     const a = document.createElement('textarea'); a.value = s; document.body.append(a); a.select(); document.execCommand('copy'); a.remove();
   }
