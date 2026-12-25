@@ -129,3 +129,13 @@ test('今日の駅：連続日数と、次の駅までの時間', () => {
   assert.equal(shift('2028-02-28', 1), '2028-02-29'); assert.equal(dayKey(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
   assert.equal(untilNext(new Date(2026, 11, 31, 18, 55)), '5:05'); assert.equal(untilNext(new Date(2026, 11, 31, 23, 59, 59)), '0:01');
 });
+
+test('音とBGMを全部つくれる', async () => {
+  const names = [], node = () => ({ gain: { value: 0 }, connect: n => n }), errors = [], was = console.error;
+  globalThis.document ??= { addEventListener() {}, hidden: false }; globalThis.window ??= globalThis;
+  window.AudioContext = class { destination = {}; state = 'running'; createGain() { return node(); } createBuffer(c, n, sr) { const d = new Float32Array(n); names.push(d); return { getChannelData: () => d }; } };
+  console.error = (...a) => errors.push(a.join(' '));
+  let last = 0; const { loadAudio } = await import('../js/audio.js'); await loadAudio(p => { last = p; }); console.error = was;
+  assert.deepEqual(errors, []); assert.equal(last, 1); assert.ok(names.length >= 18, `${names.length}個`);
+  for (const d of names) { assert.ok(d.every(Number.isFinite)); assert.ok(d.some(x => Math.abs(x) > .02), '無音'); }
+});

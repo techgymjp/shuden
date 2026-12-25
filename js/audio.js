@@ -1,4 +1,6 @@
 // 音はすべて起動時に波形を計算して AudioBuffer にしておく。遊んでいる間は再生するだけ。
+import { renderMusic } from './music.js';
+
 const SR = 22050;
 let ctx, master, muted = false;
 const buf = {}, loops = {};
@@ -29,7 +31,7 @@ const RECIPES = [
   () => make('win', 1.8, chime([523, 659, 784, 1047], 0.13, 3.2)),
   () => make('lose', 1.6, chime([392, 330, 262], 0.24, 3)),
   () => make('bell', 1.2, t => { const k = t * 18 % 1, f = t * 18 % 2 < 1 ? 1180 : 940; return (tone(f, t) + .5 * tone(f * 2.76, t) + .25 * tone(f * 5.4, t)) * Math.exp(-k * 1.6) * .16; }), // 1.2秒でつなぎ目なく回る
-  () => make('oops', .3, (t, p) => (l(rnd()) * 5 + tone(320 - p * 140, t) * .3) * (1 - p) ** 2),
+  () => { const l = lowpass(0.05); make('oops', .3, (t, p) => (l(rnd()) * 5 + tone(320 - p * 140, t) * .3) * (1 - p) ** 2); },
   () => make('tick', .06, t => tone(1500, t) * Math.exp(-t * 90) * .4),
   () => make('go', 0.8, chime([659, 880], 0.14, 6)),
   () => { const l = lowpass(0.02); make('leave', 3.2, (t, p) => (l(rnd()) * 5 + (tone(110 + p * 90, t * (1 + p)) + .4 * tone(330 + p * 270, t * (1 + p))) * .09) * Math.sin(Math.PI * Math.min(1, p * 1.05))); },
@@ -47,10 +49,14 @@ export async function loadAudio(progress) {
   try {
     ctx = new AC({ latencyHint: 'interactive' });
     master = ctx.createGain(); master.gain.value = muted ? 0 : 0.8; master.connect(ctx.destination);
+    const all = RECIPES.length + 16, rest = () => new Promise(r => setTimeout(r));
     for (let i = 0; i < RECIPES.length; i++) {
-      RECIPES[i](); progress((i + 1) / RECIPES.length);
-      await new Promise(r => setTimeout(r));
+      try { RECIPES[i](); } catch (e) { console.error('音を作れない', i, e); } // 1つの失敗で全部を無音にしない
+      progress((i + 1) / all); await rest();
     }
+    const song = renderMusic(SR); let i = RECIPES.length, r;
+    while (!(r = song.next()).done) { progress(++i / all); await rest(); }
+    for (const k of ['base', 'drive']) { const b = ctx.createBuffer(1, r.value[k].length, SR); b.getChannelData(0).set(r.value[k]); buf[k] = b; }
   } catch { ctx = null; }
 }
 /** 指を離した瞬間に呼ぶ（ブラウザは操作があるまで音を出せない） */
@@ -70,6 +76,16 @@ export function loop(name, vol) {
 }
 export function loopVolume(name, v) { const g = loops[name]?.gainNode; if (g) g.gain.setTargetAtTime(v, ctx.currentTime, .15); }
 export function stopLoop(name) { loops[name]?.stop(); delete loops[name]; }
+// BGM [土台の大きさ, 走る部分の大きさ, 速さ]。最後の10秒は半音上がって速くなる
+const MOODS = { calm: [.7, 0, 1], run: [.75, .8, 1], rush: [.75, .95, 2 ** (1 / 12)] };
+let tune, mood;
+export function music(name) {
+  if (!ctx || !buf.drive || mood === name) return;
+  mood = name;
+  if (!tune) { const at = ctx.currentTime + .05; tune = ['base', 'drive'].map(k => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf[k]; s.loop = true; g.gain.value = 0; s.connect(g).connect(master); s.start(at); return { s, g }; }); }
+  const [a, b, rate] = MOODS[name], now = ctx.currentTime;
+  tune.forEach(({ s, g }, i) => { g.gain.setTargetAtTime([a, b][i], now, .25); s.playbackRate.setValueAtTime(rate, now); });
+}
 document.addEventListener('visibilitychange', () => {
   hold('hidden', document.hidden); });
 const holds = new Set();

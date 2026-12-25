@@ -10,7 +10,7 @@ export const KEYS = ['title', 'start', 'how', 'back', 'goal', 'limit', 'platform
   'dead', 'missed', 'win', 'left', 'out', 'taxi', 'late', 'best', 'again', 'share', 'copied', 'walk', 'toTitle', 'trail', 'shortest',
   'n1', 'n2', 'n3', 'n4', 'n5', 't1', 't2', 't3', 't4', 't5', 'next', 'clear', 'pick', 'work', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7',
   'daily', 'once', 'streak', 'wait', 'calm', 'light',
-  'paused', 'resume', 'retry', 'giveUp', 'retries', 'privacy', 'adset', 'gTap', 'aTap', 'gDash', 'aDash']; // n=駅の名前 t=駅のひとこと b=ビル;
+  'paused', 'resume', 'retry', 'giveUp', 'retries', 'privacy', 'adset', 'gTap', 'aTap', 'gDash', 'aDash', 'dash']; // n=駅の名前 t=駅のひとこと b=ビル;
 const RAW = {
 ja: `終電ダッシュ
 スタート
@@ -85,7 +85,8 @@ ja: `終電ダッシュ
 左右を軽くたたく
 通行人をよける（近づきすぎると足が止まる）
 ダッシュボタン
-押している間だけ速く走る（息が切れるまで）`,
+押している間だけ速く走る（息が切れるまで）
+ダッシュ`,
 en: `Last Train Dash
 Start
 How to play
@@ -159,7 +160,8 @@ Ad settings
 Tap left or right
 Dodge people (get too close and you stumble to a stop)
 Dash button
-Hold to run faster until you run out of breath`,
+Hold to run faster until you run out of breath
+DASH`,
 es: `Corre al último tren
 Empezar
 Cómo se juega
@@ -233,7 +235,8 @@ Ajustes de anuncios
 Toca a la izquierda o derecha
 Esquiva a la gente (si te acercas mucho, te frenas)
 Botón de sprint
-Mantén pulsado para correr más, hasta quedarte sin aliento`,
+Mantén pulsado para correr más, hasta quedarte sin aliento
+SPRINT`,
 pt: `Corra para o Último Trem
 Começar
 Como jogar
@@ -307,7 +310,8 @@ Configurações de anúncios
 Toque à esquerda ou à direita
 Desvie das pessoas (perto demais, você para)
 Botão de arrancada
-Segure para correr mais, até perder o fôlego`,
+Segure para correr mais, até perder o fôlego
+ARRANQUE`,
 de: `Sprint zum letzten Zug
 Start
 Spielanleitung
@@ -381,7 +385,8 @@ Werbeeinstellungen
 Links oder rechts tippen
 Leuten ausweichen (zu nah bremst dich aus)
 Sprint-Taste
-Halten, um schneller zu laufen, bis dir die Luft ausgeht`,
+Halten, um schneller zu laufen, bis dir die Luft ausgeht
+SPRINT`,
 fr: `Vite, le dernier train !
 Jouer
 Comment jouer
@@ -455,7 +460,8 @@ Paramètres des annonces
 Toucher à gauche ou à droite
 Éviter les passants (trop près, tu t’arrêtes)
 Bouton sprint
-Maintenir pour courir plus vite, jusqu’à perdre haleine`,
+Maintenir pour courir plus vite, jusqu’à perdre haleine
+SPRINT`,
 it: `Corsa all'ultimo treno
 Inizia
 Come si gioca
@@ -529,7 +535,8 @@ Impostazioni annunci
 Tocca a sinistra o a destra
 Schiva le persone (troppo vicino, ti fermi)
 Pulsante scatto
-Tieni premuto per correre di più, finché hai fiato`,
+Tieni premuto per correre di più, finché hai fiato
+SCATTO`,
 ko: `막차를 향해 달려라
 시작
 게임 방법
@@ -603,7 +610,8 @@ ko: `막차를 향해 달려라
 왼쪽이나 오른쪽을 가볍게 탭
 행인을 피하기 (너무 가까우면 멈칫합니다)
 대시 버튼
-누르는 동안 빨리 달리기 (숨이 찰 때까지)`,
+누르는 동안 빨리 달리기 (숨이 찰 때까지)
+대시`,
 'zh-Hant': `末班車衝刺
 開始
 玩法說明
@@ -677,7 +685,8 @@ ko: `막차를 향해 달려라
 輕點左側或右側
 閃避行人（太靠近會停下腳步）
 衝刺按鈕
-按住時跑得更快（直到喘不過氣）`,
+按住時跑得更快（直到喘不過氣）
+衝刺`,
 id: `Kejar Kereta Terakhir
 Mulai
 Cara bermain
@@ -751,7 +760,8 @@ Setelan iklan
 Ketuk kiri atau kanan
 Hindari orang (terlalu dekat, langkahmu terhenti)
 Tombol lari cepat
-Tahan untuk lari lebih cepat sampai kehabisan napas`,
+Tahan untuk lari lebih cepat sampai kehabisan napas
+NGEBUT`,
 ru: `Успей на последний поезд
 Начать
 Как играть
@@ -825,7 +835,8 @@ ru: `Успей на последний поезд
 Коснуться слева или справа
 Обойти прохожих (слишком близко — остановишься)
 Кнопка рывка
-Удерживай, чтобы бежать быстрее, пока хватает дыхания`,
+Удерживай, чтобы бежать быстрее, пока хватает дыхания
+РЫВОК`,
 vi: `Chạy kịp chuyến tàu cuối
 Bắt đầu
 Cách chơi
@@ -899,7 +910,8 @@ Cài đặt quảng cáo
 Chạm bên trái hoặc phải
 Tránh người đi đường (quá gần sẽ bị khựng lại)
 Nút tăng tốc
-Giữ để chạy nhanh hơn cho đến khi hụt hơi`,
+Giữ để chạy nhanh hơn cho đến khi hụt hơi
+Tăng tốc`,
 tr: `Son Trene Koş
 Başla
 Nasıl oynanır
@@ -973,7 +985,8 @@ Reklam ayarları
 Sola veya sağa dokun
 İnsanlardan kaç (çok yaklaşırsan durursun)
 Depar düğmesi
-Nefesin bitene kadar hızlı koşmak için basılı tut`,
+Nefesin bitene kadar hızlı koşmak için basılı tut
+DEPAR`,
 th: `วิ่งให้ทันรถไฟเที่ยวสุดท้าย
 เริ่ม
 วิธีเล่น
@@ -1047,7 +1060,8 @@ th: `วิ่งให้ทันรถไฟเที่ยวสุดท้
 แตะด้านซ้ายหรือขวา
 หลบผู้คน (ใกล้เกินไปจะชะงัก)
 ปุ่มพุ่งตัว
-กดค้างเพื่อวิ่งเร็วขึ้นจนกว่าจะหมดแรง`,
+กดค้างเพื่อวิ่งเร็วขึ้นจนกว่าจะหมดแรง
+พุ่งตัว`,
 ar: `الحق بالقطار الأخير
 ابدأ
 طريقة اللعب
@@ -1121,7 +1135,8 @@ ar: `الحق بالقطار الأخير
 انقر يسارًا أو يمينًا
 تفادَ المارة (إن اقتربت كثيرًا تتوقف)
 زر الانطلاق
-اضغط مطولًا لتركض أسرع حتى ينقطع نفسك`,
+اضغط مطولًا لتركض أسرع حتى ينقطع نفسك
+انطلق`,
 hi: `आख़िरी ट्रेन की दौड़
 शुरू करें
 कैसे खेलें
@@ -1195,7 +1210,8 @@ hi: `आख़िरी ट्रेन की दौड़
 बाएँ या दाएँ टैप करें
 लोगों से बचें (बहुत पास जाने पर क़दम रुकते हैं)
 डैश बटन
-दबाए रखें और तेज़ दौड़ें, जब तक साँस न फूले`,
+दबाए रखें और तेज़ दौड़ें, जब तक साँस न फूले
+डैश`,
 bn: `শেষ ট্রেন ধরার দৌড়
 শুরু
 কীভাবে খেলবেন
@@ -1269,7 +1285,8 @@ bn: `শেষ ট্রেন ধরার দৌড়
 বাঁয়ে বা ডানে ট্যাপ
 লোকজন এড়িয়ে চলুন (বেশি কাছে গেলে থেমে যাবেন)
 ড্যাশ বোতাম
-চেপে ধরে রাখলে জোরে দৌড়াবেন, দম ফুরানো পর্যন্ত`,
+চেপে ধরে রাখলে জোরে দৌড়াবেন, দম ফুরানো পর্যন্ত
+ড্যাশ`,
 ur: `آخری ٹرین کی دوڑ
 شروع کریں
 کھیلنے کا طریقہ
@@ -1343,7 +1360,8 @@ ur: `آخری ٹرین کی دوڑ
 بائیں یا دائیں تھپتھپائیں
 لوگوں سے بچیں (زیادہ قریب ہوں تو قدم رک جاتے ہیں)
 ڈیش بٹن
-دبائے رکھیں اور تیز دوڑیں، جب تک سانس نہ پھولے`,
+دبائے رکھیں اور تیز دوڑیں، جب تک سانس نہ پھولے
+ڈیش`,
 sw: `Kimbilia Treni ya Mwisho
 Anza
 Jinsi ya kucheza
@@ -1417,7 +1435,8 @@ Mipangilio ya matangazo
 Gusa kushoto au kulia
 Kwepa watu (ukikaribia sana utasimama)
 Kitufe cha mbio
-Shikilia ukimbie zaidi hadi upungukiwe na pumzi`,
+Shikilia ukimbie zaidi hadi upungukiwe na pumzi
+MBIO`,
 ta: `கடைசி ரயிலைப் பிடி
 தொடங்கு
 விளையாடும் முறை
@@ -1491,7 +1510,8 @@ ta: `கடைசி ரயிலைப் பிடி
 இடது அல்லது வலது தட்டு
 மக்களைத் தவிர் (மிக அருகில் சென்றால் நின்றுவிடுவாய்)
 வேக ஓட்டப் பொத்தான்
-மூச்சு வாங்கும் வரை, அழுத்திப் பிடித்து வேகமாக ஓடு`,
+மூச்சு வாங்கும் வரை, அழுத்திப் பிடித்து வேகமாக ஓடு
+வேகம்`,
 };
 export const TABLE = {};
 for (const [code] of LANGS) {

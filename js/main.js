@@ -3,7 +3,7 @@ import { CONFIG, custom } from './config.js';
 import { buildStation, choices, correctKey, other, heading, floorY, DIRS, shortestPath, TYPES, applyLook, walkerAt } from './station.js';
 import { LANGS, t, setLang, detectLang, isRTL, getLang } from './i18n.js';
 import { Ads } from './ads.js';
-import { loadAudio, hold, unlock, setMuted, play, loop, loopVolume, stopLoop } from './audio.js';
+import { loadAudio, hold, unlock, setMuted, play, loop, loopVolume, stopLoop, music } from './audio.js';
 import { badge, drawSign, tower } from './sign.js';
 import { drawMap, lengthOf } from './map.js';
 import { buildWorld, buildStreet, setShine, yawOf } from './world.js';
@@ -106,7 +106,7 @@ function applyLang() {
     [ico('M5 24h38M14 14L5 24l9 10M34 14l9 10-9 10') + `<dt>${t('gLR')}</dt>`, 'aTurn'],
     [ico('M24 5v38M14 14L24 5l10 9M14 34l10 9 10-9') + `<dt>${t('gUD')}</dt>`, 'aStraight'],
     [ico('M6 14v20M42 14v20M24 18a6 6 0 100 12 6 6 0 000-12z') + `<dt>${t('gTap')}</dt>`, 'aTap'],
-    [ico('M12 10l14 14-14 14M26 10l14 14-14 14') + `<dt>${t('gDash')}</dt>`, 'aDash'],
+    [ico('M27 5L11 27h11l-2 16 17-23H26z') + `<dt>${t('gDash')}</dt>`, 'aDash'],
     [ico('M24 16a8 8 0 100 16 8 8 0 000-16zM24 5a19 19 0 100 38 19 19 0 000-38z') + `<dt>${t('gHold')}</dt>`, 'aHold'],
   ] : [['<dt><kbd>←</kbd><kbd>→</kbd></dt>', 'aTurn'], ['<dt><kbd>↑</kbd><kbd>↓</kbd></dt>', 'aStraight'], ['<dt><kbd>A</kbd><kbd>D</kbd></dt>', 'aTap'], ['<dt><kbd>Shift</kbd></dt>', 'aDash'], ['<dt><kbd>Space</kbd></dt>', 'aHold']])
     .map(([a, k]) => `<div>${a}<dd>${t(k)}</dd></div>`).join('');
@@ -141,7 +141,7 @@ function toTitle() {
   runner.root.position.set(.25, 0, -24); runner.root.rotation.y = 0; runner.pose(1.1, 1);
   camera.position.set(-1.25, 1.25, -20.4); camera.rotation.set(.13, -.2, 0); camera.fov = innerWidth < innerHeight ? 66 : 58; camera.updateProjectionMatrix();
   st.edges[0].signs.J1.mesh.material.opacity = 1; world.updatePeople(0, 1, 0, -24); world.updateWalkers(0, null, 0, 0, -24); world.clearView(camera.position); draw();
-  stopLoop('hum'); stopLoop('bell');
+  stopLoop('hum'); stopLoop('bell'); music('calm');
 }
 let shareText = '', shareFile = null;
 const base64 = f => new Promise(done => { const r = new FileReader(); r.onload = () => done(r.result.split(',')[1]); r.onerror = () => done(''); r.readAsDataURL(f); });
@@ -393,6 +393,7 @@ function bell() { // 発車ベル。残りわずかになると遠くで、最�
   G.shutTo = clamp(.4 + G.time * .3, .4, 1); if (near) world.setDoors(G.shutTo); // 残り2秒を切ると、ドアが閉まりかける
 }
 function hud(dt) {
+  music(G.state !== 'run' && G.state !== 'uturn' ? 'calm' : G.time < 10 ? 'rush' : 'run');
   bell(); const n = Math.ceil(G.time); if (n <= 10 && n !== G.tick) { G.tick = n; play('tick', .5, n < 4 ? 1.3 : 1); }
   const s = Math.max(0, G.time).toFixed(1);
   const ring = Math.round(G.breath * 100); if (ring !== G.ring) { G.ring = ring; $('#breath').style.strokeDashoffset = 100 - ring; }
@@ -469,7 +470,7 @@ let giveUp = null;
 /** 失敗。戻れる所があれば、広告を見てやり直すかを聞く（アプリだけ） */
 function fail(how) {
   const i = lastChance(); if (i === null) return finish(how);
-  cancelAnimationFrame(raf); G.state = 'offer'; stopLoop('hum'); stopLoop('bell'); hudOn(false);
+  cancelAnimationFrame(raf); G.state = 'offer'; music('calm'); stopLoop('hum'); stopLoop('bell'); hudOn(false);
   $('#oHead').textContent = wording({ h: how, x: G.exit }).head; $('#oTime').classList.remove('on'); show('offer'); void $('#oTime').offsetWidth; $('#oTime').classList.add('on');
   const me = G, close = fn => () => { if (G !== me || !giveUp) return; clearTimeout(timer); giveUp = null; fn(); }, out = close(() => finish(how));
   const timer = setTimeout(out, 8000); giveUp = out; $('#giveUp').onclick = out;
@@ -490,7 +491,7 @@ function wording({ h, t: sec, x }) {
     : { head: h === 'exit' ? t('out', { n: x }) : t('late'), main: t('taxi', { y: TAXI[h === 'exit' ? x : 0].toLocaleString('en-US') }) };
 }
 function finish(how) {
-  draw(); cancelAnimationFrame(raf); G.state = 'result'; stopLoop('hum'); stopLoop('bell'); hudOn(false); showPick(null); $('#comfort').classList.remove('on');
+  draw(); cancelAnimationFrame(raf); G.state = 'result'; music('calm'); stopLoop('hum'); stopLoop('bell'); hudOn(false); showPick(null); $('#comfort').classList.remove('on');
   play(how === 'win' ? 'win' : 'lose', how === 'win' ? .9 : .8);
   const trail = [...G.trail, G.turn ? posOn(G.locked.next, G.locked.at, 0) : posOn(G.e, G.from, Math.min(G.s, G.e.len))];
   const rec = { h: how, t: G.time, x: G.exit, trail: trail.map(p => p.map(v => Math.round(v * 10) / 10)), m: G.marks + { win: '🚃', exit: '🚪', late: '⏰' }[how] };
