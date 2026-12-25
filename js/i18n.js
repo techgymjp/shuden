@@ -7,7 +7,8 @@ export const LANGS = [
 ];
 export const KEYS = ['title', 'start', 'how', 'back', 'goal', 'limit', 'platform', 'exit', 'gate', 'closed',
   'hGoal', 'hColor', 'hWrong', 'gLR', 'aTurn', 'gUD', 'aStraight', 'gHold', 'aHold', 'sound', 'shake',
-  'dead', 'missed', 'win', 'left', 'out', 'taxi', 'late', 'best', 'again', 'share', 'copied', 'walk', 'toTitle', 'trail', 'shortest'];
+  'dead', 'missed', 'win', 'left', 'out', 'taxi', 'late', 'best', 'again', 'share', 'copied', 'walk', 'toTitle', 'trail', 'shortest',
+  'n1', 'n2', 'n3', 'n4', 'n5', 't1', 't2', 't3', 't4', 't5', 'next', 'clear', 'pick', 'work', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7']; // n=駅の名前 t=駅のひとこと b=ビル;
 const RAW = {
 ja: `終電ダッシュ
 スタート
@@ -44,7 +45,28 @@ ja: `終電ダッシュ
 本物の駅では歩きましょう
 タイトルへ
 あなたの足あと
-最短の道`,
+最短の道
+はじめての駅
+五路線の駅
+工事中の駅
+地下街の駅
+斜めの駅
+自分の路線の印を、案内板から探そう
+似た色ばかり。番号まで読もう
+×印の道は通れない。仮の札を見よう
+途中からビルの印だけになる。覚えて走ろう
+通路は斜めに交わる。矢印の向きをよく見よう
+次の駅へ
+5つの駅をすべて走り抜けた！
+駅を選ぶ
+工事中
+ほしビル
+つきビル
+たいようビル
+さかなビル
+はっぱビル
+かさビル
+かんむりビル`,
 en: `Last Train Dash
 Start
 How to play
@@ -80,7 +102,28 @@ Copied
 At a real station, please walk
 Title screen
 Your footprints
-Shortest route`,
+Shortest route
+First Station
+Five-Line Station
+Station Under Repair
+Underground Mall
+Slanted Station
+Find your line's mark on the signs
+The colors look alike. Read the numbers
+Crossed-out paths are closed. Look for the temporary sign
+Some signs show only buildings. Remember yours
+Passages meet at an angle. Watch the arrows
+Next station
+You ran through all five stations!
+Choose a station
+Closed
+Star Tower
+Moon Tower
+Sun Tower
+Fish Tower
+Leaf Tower
+Umbrella Tower
+Crown Tower`,
 es: `Corre al último tren
 Empezar
 Cómo se juega
@@ -116,7 +159,28 @@ Copiado
 En una estación de verdad, camina
 Inicio
 Tus huellas
-Camino más corto`,
+Camino más corto
+Primera estación
+Estación de cinco líneas
+Estación en obras
+Galería subterránea
+Estación diagonal
+Busca la marca de tu línea en los carteles
+Los colores se parecen. Lee los números
+Los pasos tachados están cerrados. Busca el cartel provisional
+Algunos carteles solo muestran edificios. Recuerda el tuyo
+Los pasillos se cruzan en diagonal. Fíjate en las flechas
+Siguiente estación
+¡Has recorrido las cinco estaciones!
+Elige una estación
+En obras
+Torre Estrella
+Torre Luna
+Torre Sol
+Torre Pez
+Torre Hoja
+Torre Paraguas
+Torre Corona`,
 pt: `Corra para o Último Trem
 Começar
 Como jogar
@@ -152,7 +216,28 @@ Copiado
 Em uma estação de verdade, ande
 Início
 Suas pegadas
-Caminho mais curto`,
+Caminho mais curto
+Primeira estação
+Estação das cinco linhas
+Estação em obras
+Galeria subterrânea
+Estação diagonal
+Procure o símbolo da sua linha nas placas
+As cores são parecidas. Leia os números
+Caminhos riscados estão fechados. Procure a placa provisória
+Algumas placas só mostram prédios. Lembre-se do seu
+Os corredores se cruzam na diagonal. Observe as setas
+Próxima estação
+Você passou pelas cinco estações!
+Escolha uma estação
+Em obras
+Torre Estrela
+Torre Lua
+Torre Sol
+Torre Peixe
+Torre Folha
+Torre Guarda-chuva
+Torre Coroa`,
 de: `Sprint zum letzten Zug
 Start
 Spielanleitung
@@ -188,7 +273,28 @@ Kopiert
 Im echten Bahnhof bitte gehen
 Startseite
 Deine Spuren
-Kürzester Weg`,
+Kürzester Weg
+Erste Station
+Station der fünf Linien
+Station im Umbau
+Ladenpassage
+Schräge Station
+Suche das Zeichen deiner Linie auf den Schildern
+Die Farben ähneln sich. Lies die Nummern
+Durchgestrichene Wege sind gesperrt. Achte auf das Ersatzschild
+Manche Schilder zeigen nur Gebäude. Merk dir deins
+Die Gänge kreuzen sich schräg. Achte auf die Pfeile
+Nächste Station
+Alle fünf Stationen geschafft!
+Station wählen
+Baustelle
+Sternturm
+Mondturm
+Sonnenturm
+Fischturm
+Blattturm
+Schirmturm
+Kronenturm`,
 fr: `Vite, le dernier train !
 Jouer
 Comment jouer
@@ -224,7 +330,28 @@ Copié
 Dans une vraie gare, marchez
 Accueil
 Tes pas
-Chemin le plus court`,
+Chemin le plus court
+Première station
+Station aux cinq lignes
+Station en travaux
+Galerie souterraine
+Station en biais
+Cherche le symbole de ta ligne sur les panneaux
+Les couleurs se ressemblent. Lis les numéros
+Les passages barrés sont fermés. Cherche le panneau provisoire
+Certains panneaux n'indiquent que des tours. Retiens la tienne
+Les couloirs se croisent en biais. Regarde bien les flèches
+Station suivante
+Tu as traversé les cinq stations !
+Choisis une station
+En travaux
+Tour Étoile
+Tour Lune
+Tour Soleil
+Tour Poisson
+Tour Feuille
+Tour Parapluie
+Tour Couronne`,
 it: `Corsa all'ultimo treno
 Inizia
 Come si gioca
@@ -260,7 +387,28 @@ Copiato
 In una vera stazione, cammina
 Schermata iniziale
 Le tue orme
-Percorso più breve`,
+Percorso più breve
+Prima stazione
+Stazione delle cinque linee
+Stazione in lavori
+Galleria sotterranea
+Stazione obliqua
+Cerca il simbolo della tua linea sui cartelli
+I colori si somigliano. Leggi i numeri
+I passaggi barrati sono chiusi. Cerca il cartello provvisorio
+Alcuni cartelli mostrano solo edifici. Ricorda il tuo
+I corridoi si incrociano in diagonale. Guarda le frecce
+Prossima stazione
+Hai attraversato tutte e cinque le stazioni!
+Scegli una stazione
+Lavori
+Torre Stella
+Torre Luna
+Torre Sole
+Torre Pesce
+Torre Foglia
+Torre Ombrello
+Torre Corona`,
 ko: `막차를 향해 달려라
 시작
 게임 방법
@@ -296,7 +444,28 @@ ko: `막차를 향해 달려라
 실제 역에서는 걸어 주세요
 첫 화면
 내 발자국
-가장 짧은 길`,
+가장 짧은 길
+첫 번째 역
+다섯 노선의 역
+공사 중인 역
+지하상가 역
+비스듬한 역
+안내판에서 내 노선의 표시를 찾으세요
+색이 비슷해요. 번호까지 읽으세요
+×표 길은 막혔어요. 임시 안내판을 보세요
+일부 안내판에는 빌딩만 나와요. 외워 두세요
+통로가 비스듬히 만나요. 화살표를 잘 보세요
+다음 역으로
+다섯 역을 모두 통과했습니다!
+역 고르기
+공사 중
+별 빌딩
+달 빌딩
+해 빌딩
+물고기 빌딩
+나뭇잎 빌딩
+우산 빌딩
+왕관 빌딩`,
 'zh-Hant': `末班車衝刺
 開始
 玩法說明
@@ -332,7 +501,28 @@ ko: `막차를 향해 달려라
 在真正的車站請用走的
 回到首頁
 你的足跡
-最短路線`,
+最短路線
+第一座車站
+五線車站
+施工中的車站
+地下街車站
+斜向車站
+從指示牌上找出你的路線標誌
+顏色都很像，要看清楚號碼
+打叉的路不能走，請看臨時指示牌
+有些指示牌只寫大樓，記住你的大樓
+通道斜向交會，看清楚箭頭方向
+前往下一站
+五座車站全部跑完了！
+選擇車站
+施工中
+星星大樓
+月亮大樓
+太陽大樓
+小魚大樓
+樹葉大樓
+雨傘大樓
+皇冠大樓`,
 id: `Kejar Kereta Terakhir
 Mulai
 Cara bermain
@@ -368,7 +558,28 @@ Tersalin
 Di stasiun sungguhan, berjalanlah
 Layar awal
 Jejak kakimu
-Rute terpendek`,
+Rute terpendek
+Stasiun Pertama
+Stasiun Lima Jalur
+Stasiun dalam Perbaikan
+Mal Bawah Tanah
+Stasiun Miring
+Cari tanda jalurmu di papan petunjuk
+Warnanya mirip. Baca nomornya
+Jalan bertanda silang ditutup. Cari papan sementara
+Sebagian papan hanya menunjukkan gedung. Ingat gedungmu
+Lorong bertemu secara miring. Perhatikan panahnya
+Stasiun berikutnya
+Kelima stasiun berhasil dilewati!
+Pilih stasiun
+Ditutup
+Menara Bintang
+Menara Bulan
+Menara Matahari
+Menara Ikan
+Menara Daun
+Menara Payung
+Menara Mahkota`,
 ru: `Успей на последний поезд
 Начать
 Как играть
@@ -404,7 +615,28 @@ ru: `Успей на последний поезд
 На настоящей станции не бегайте
 На главную
 Твои следы
-Кратчайший путь`,
+Кратчайший путь
+Первая станция
+Станция пяти линий
+Станция на ремонте
+Подземный пассаж
+Косая станция
+Ищи знак своей линии на указателях
+Цвета похожи. Читай номера
+Перечёркнутые проходы закрыты. Ищи временный указатель
+На части указателей только здания. Запомни своё
+Проходы сходятся наискосок. Следи за стрелками
+Следующая станция
+Все пять станций пройдены!
+Выбери станцию
+Ремонт
+Башня Звезды
+Башня Луны
+Башня Солнца
+Башня Рыбы
+Башня Листа
+Башня Зонта
+Башня Короны`,
 vi: `Chạy kịp chuyến tàu cuối
 Bắt đầu
 Cách chơi
@@ -440,7 +672,28 @@ Chia sẻ
 Ở nhà ga thật, hãy đi bộ
 Màn hình chính
 Dấu chân của bạn
-Đường ngắn nhất`,
+Đường ngắn nhất
+Ga đầu tiên
+Ga năm tuyến
+Ga đang sửa chữa
+Phố ngầm
+Ga chéo
+Tìm ký hiệu tuyến của bạn trên biển
+Màu rất giống nhau. Hãy đọc số
+Lối bị gạch chéo đã đóng. Hãy tìm biển tạm
+Một số biển chỉ ghi tòa nhà. Hãy nhớ tòa nhà của bạn
+Các lối đi giao nhau theo đường chéo. Nhìn kỹ mũi tên
+Ga tiếp theo
+Bạn đã chạy qua cả năm ga!
+Chọn ga
+Đang sửa
+Tháp Ngôi Sao
+Tháp Mặt Trăng
+Tháp Mặt Trời
+Tháp Con Cá
+Tháp Chiếc Lá
+Tháp Chiếc Ô
+Tháp Vương Miện`,
 tr: `Son Trene Koş
 Başla
 Nasıl oynanır
@@ -476,7 +729,28 @@ Kopyalandı
 Gerçek istasyonda lütfen yürü
 Ana ekran
 Ayak izlerin
-En kısa yol`,
+En kısa yol
+İlk İstasyon
+Beş Hatlı İstasyon
+Tadilattaki İstasyon
+Yeraltı Çarşısı
+Çapraz İstasyon
+Tabelalarda hattının işaretini bul
+Renkler benziyor. Numaraları oku
+Üstü çizili yollar kapalı. Geçici tabelaya bak
+Bazı tabelalarda yalnızca binalar var. Seninkini unutma
+Koridorlar çapraz kesişiyor. Oklara dikkat et
+Sonraki istasyon
+Beş istasyonun hepsini geçtin!
+İstasyon seç
+Kapalı
+Yıldız Kulesi
+Ay Kulesi
+Güneş Kulesi
+Balık Kulesi
+Yaprak Kulesi
+Şemsiye Kulesi
+Taç Kulesi`,
 th: `วิ่งให้ทันรถไฟเที่ยวสุดท้าย
 เริ่ม
 วิธีเล่น
@@ -512,7 +786,28 @@ th: `วิ่งให้ทันรถไฟเที่ยวสุดท้
 ในสถานีจริงโปรดเดิน
 หน้าแรก
 รอยเท้าของคุณ
-ทางที่สั้นที่สุด`,
+ทางที่สั้นที่สุด
+สถานีแรก
+สถานีห้าสาย
+สถานีปิดซ่อม
+ย่านร้านค้าใต้ดิน
+สถานีทางเฉียง
+มองหาสัญลักษณ์สายของคุณบนป้าย
+สีคล้ายกันมาก อ่านหมายเลขด้วย
+ทางที่มีกากบาทปิดอยู่ ให้ดูป้ายชั่วคราว
+บางป้ายบอกแค่ชื่ออาคาร จำอาคารของคุณไว้
+ทางเดินตัดกันแบบเฉียง ดูลูกศรให้ดี
+สถานีถัดไป
+วิ่งผ่านครบทั้งห้าสถานีแล้ว!
+เลือกสถานี
+ปิดซ่อม
+ตึกดาว
+ตึกพระจันทร์
+ตึกพระอาทิตย์
+ตึกปลา
+ตึกใบไม้
+ตึกร่ม
+ตึกมงกุฎ`,
 ar: `الحق بالقطار الأخير
 ابدأ
 طريقة اللعب
@@ -548,7 +843,28 @@ ar: `الحق بالقطار الأخير
 في المحطات الحقيقية، امشِ ولا تركض
 الشاشة الرئيسية
 آثار خطواتك
-أقصر طريق`,
+أقصر طريق
+المحطة الأولى
+محطة الخطوط الخمسة
+محطة قيد الإصلاح
+السوق تحت الأرض
+المحطة المائلة
+ابحث عن علامة خطك على اللافتات
+الألوان متشابهة. اقرأ الأرقام
+الممرات المشطوبة مغلقة. ابحث عن اللافتة المؤقتة
+بعض اللافتات تعرض المباني فقط. تذكّر مبناك
+الممرات تتقاطع بشكل مائل. انتبه للأسهم
+المحطة التالية
+اجتزت المحطات الخمس كلها!
+اختر محطة
+مغلق
+برج النجمة
+برج القمر
+برج الشمس
+برج السمكة
+برج الورقة
+برج المظلة
+برج التاج`,
 hi: `आख़िरी ट्रेन की दौड़
 शुरू करें
 कैसे खेलें
@@ -584,7 +900,28 @@ hi: `आख़िरी ट्रेन की दौड़
 असली स्टेशन पर चलकर जाएँ
 मुख्य स्क्रीन
 आपके क़दमों के निशान
-सबसे छोटा रास्ता`,
+सबसे छोटा रास्ता
+पहला स्टेशन
+पाँच लाइनों का स्टेशन
+मरम्मत वाला स्टेशन
+भूमिगत बाज़ार
+तिरछा स्टेशन
+बोर्ड पर अपनी लाइन का निशान ढूँढें
+रंग मिलते-जुलते हैं। नंबर भी पढ़ें
+कटे हुए रास्ते बंद हैं। अस्थायी बोर्ड देखें
+कुछ बोर्ड पर सिर्फ़ इमारतें हैं। अपनी याद रखें
+रास्ते तिरछे मिलते हैं। तीर ध्यान से देखें
+अगला स्टेशन
+आपने पाँचों स्टेशन पार कर लिए!
+स्टेशन चुनें
+बंद
+तारा टावर
+चाँद टावर
+सूरज टावर
+मछली टावर
+पत्ती टावर
+छाता टावर
+ताज टावर`,
 bn: `শেষ ট্রেন ধরার দৌড়
 শুরু
 কীভাবে খেলবেন
@@ -620,7 +957,28 @@ bn: `শেষ ট্রেন ধরার দৌড়
 আসল স্টেশনে হেঁটে চলুন
 মূল পর্দা
 আপনার পায়ের ছাপ
-সবচেয়ে ছোট পথ`,
+সবচেয়ে ছোট পথ
+প্রথম স্টেশন
+পাঁচ লাইনের স্টেশন
+মেরামত চলা স্টেশন
+ভূগর্ভস্থ বাজার
+তেরছা স্টেশন
+সাইনবোর্ডে আপনার লাইনের চিহ্ন খুঁজুন
+রংগুলো প্রায় একই। নম্বর পড়ুন
+কাটা চিহ্নের পথ বন্ধ। অস্থায়ী সাইন দেখুন
+কিছু সাইনে শুধু ভবন আছে। আপনারটি মনে রাখুন
+পথগুলো তেরছাভাবে মেশে। তীর ভালো করে দেখুন
+পরের স্টেশন
+পাঁচটি স্টেশনই পার করেছেন!
+স্টেশন বেছে নিন
+বন্ধ
+তারা টাওয়ার
+চাঁদ টাওয়ার
+সূর্য টাওয়ার
+মাছ টাওয়ার
+পাতা টাওয়ার
+ছাতা টাওয়ার
+মুকুট টাওয়ার`,
 ur: `آخری ٹرین کی دوڑ
 شروع کریں
 کھیلنے کا طریقہ
@@ -656,7 +1014,28 @@ ur: `آخری ٹرین کی دوڑ
 اصلی اسٹیشن پر پیدل چلیں
 مرکزی اسکرین
 آپ کے قدموں کے نشان
-سب سے چھوٹا راستہ`,
+سب سے چھوٹا راستہ
+پہلا اسٹیشن
+پانچ لائنوں کا اسٹیشن
+زیر مرمت اسٹیشن
+زیر زمین بازار
+ترچھا اسٹیشن
+بورڈ پر اپنی لائن کا نشان ڈھونڈیں
+رنگ ملتے جلتے ہیں۔ نمبر بھی پڑھیں
+کٹے ہوئے راستے بند ہیں۔ عارضی بورڈ دیکھیں
+کچھ بورڈوں پر صرف عمارتیں ہیں۔ اپنی یاد رکھیں
+راستے ترچھے ملتے ہیں۔ تیر غور سے دیکھیں
+اگلا اسٹیشن
+آپ نے پانچوں اسٹیشن پار کر لیے!
+اسٹیشن چنیں
+بند
+ستارہ ٹاور
+چاند ٹاور
+سورج ٹاور
+مچھلی ٹاور
+پتہ ٹاور
+چھتری ٹاور
+تاج ٹاور`,
 sw: `Kimbilia Treni ya Mwisho
 Anza
 Jinsi ya kucheza
@@ -692,7 +1071,28 @@ Imenakiliwa
 Kwenye kituo halisi, tembea
 Mwanzo
 Nyayo zako
-Njia fupi zaidi`,
+Njia fupi zaidi
+Kituo cha Kwanza
+Kituo cha Njia Tano
+Kituo Kinachokarabatiwa
+Maduka ya Chini ya Ardhi
+Kituo cha Mshazari
+Tafuta alama ya njia yako kwenye vibao
+Rangi zinafanana. Soma namba
+Njia zenye alama ya X zimefungwa. Tafuta kibao cha muda
+Baadhi ya vibao vinaonyesha majengo tu. Kumbuka lako
+Njia zinakutana kwa mshazari. Angalia mishale vizuri
+Kituo kinachofuata
+Umepita vituo vyote vitano!
+Chagua kituo
+Imefungwa
+Mnara wa Nyota
+Mnara wa Mwezi
+Mnara wa Jua
+Mnara wa Samaki
+Mnara wa Jani
+Mnara wa Mwavuli
+Mnara wa Taji`,
 ta: `கடைசி ரயிலைப் பிடி
 தொடங்கு
 விளையாடும் முறை
@@ -728,7 +1128,28 @@ ta: `கடைசி ரயிலைப் பிடி
 உண்மையான நிலையத்தில் நடந்து செல்லுங்கள்
 முதல் திரை
 உங்கள் காலடித் தடங்கள்
-மிகக் குறுகிய வழி`,
+மிகக் குறுகிய வழி
+முதல் நிலையம்
+ஐந்து பாதை நிலையம்
+பழுதுபார்ப்பு நிலையம்
+நிலத்தடிக் கடைவீதி
+சாய்ந்த நிலையம்
+பலகைகளில் உங்கள் பாதையின் குறியைத் தேடுங்கள்
+நிறங்கள் ஒத்திருக்கும். எண்களைப் படியுங்கள்
+குறுக்குக் கோடிட்ட வழிகள் மூடியுள்ளன. தற்காலிகப் பலகையைப் பாருங்கள்
+சில பலகைகளில் கட்டடங்கள் மட்டுமே இருக்கும். உங்களுடையதை நினைவில் கொள்ளுங்கள்
+வழிகள் சாய்வாகச் சந்திக்கும். அம்புகளைக் கவனியுங்கள்
+அடுத்த நிலையம்
+ஐந்து நிலையங்களையும் கடந்துவிட்டீர்கள்!
+நிலையத்தைத் தேர்ந்தெடு
+மூடப்பட்டது
+நட்சத்திரக் கோபுரம்
+நிலா கோபுரம்
+சூரியக் கோபுரம்
+மீன் கோபுரம்
+இலை கோபுரம்
+குடை கோபுரம்
+கிரீடக் கோபுரம்`,
 };
 export const TABLE = {};
 for (const [code] of LANGS) {

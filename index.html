@@ -20,6 +20,7 @@
 <body>
 <canvas id="view"></canvas>
 
+<div id="lens"></div>
 <div id="hud" hidden>
   <div class="goal"><canvas id="goalBadge" width="96" height="96"></canvas><b id="goalNum"></b><span data-t="platform"></span></div>
   <div class="clock" id="clock"></div>
@@ -52,18 +53,33 @@
   </div>
 </section>
 
+<section id="stationsPage" class="screen" hidden>
+  <div class="card">
+    <h2 data-t="pick"></h2>
+    <div id="stations"></div>
+    <button id="pickBack" class="quiet" data-t="back"></button>
+  </div>
+</section>
+
 <section id="brief" class="screen" hidden>
+  <p id="briefName"></p>
   <canvas id="briefBadge" width="320" height="320"></canvas>
-  <p id="briefGoal"></p><p id="briefTime"></p>
+  <p id="briefGoal"></p>
+  <p id="briefTower" hidden><canvas width="96" height="96"></canvas><span></span></p>
+  <p id="briefTime"></p><p id="briefTip"></p>
 </section>
 
 <section id="result" class="screen" hidden>
   <div class="card">
+    <p id="rName"></p>
     <h2 id="rHead"></h2>
     <p id="rMain"></p><p id="rBest"></p>
     <figure><canvas id="rMap" width="660" height="400"></canvas><figcaption><span class="mine"><span data-t="trail"></span> <b id="rTrail" dir="ltr"></b></span><span class="short"><span data-t="shortest"></span> <b id="rShort" dir="ltr"></b></span></figcaption></figure>
+    <button id="next" class="main" data-t="next"></button>
+    <div class="pair">
     <button id="again" class="main" data-t="again"></button>
     <button id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></svg><span data-t="share"></span></button>
+    </div>
     <button id="toTitle" class="quiet" data-t="toTitle"></button>
     <small data-t="walk"></small>
   </div>

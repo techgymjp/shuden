@@ -28,8 +28,10 @@ const RECIPES = [
   () => make('door', 0.7, (t, p) => (rnd() * 0.12 * (1 - p)) + (t > 0.45 ? tone(80, t) * Math.exp(-(t - 0.45) * 26) * 0.9 : 0)),
   () => make('win', 1.8, chime([523, 659, 784, 1047], 0.13, 3.2)),
   () => make('lose', 1.6, chime([392, 330, 262], 0.24, 3)),
+  () => make('bell', 1.2, t => { const k = t * 18 % 1, f = t * 18 % 2 < 1 ? 1180 : 940; return (tone(f, t) + .5 * tone(f * 2.76, t) + .25 * tone(f * 5.4, t)) * Math.exp(-k * 1.6) * .16; }), // 1.2秒でつなぎ目なく回る
+  () => make('tick', .06, t => tone(1500, t) * Math.exp(-t * 90) * .4),
   () => make('go', 0.8, chime([659, 880], 0.14, 6)),
-  () => { const l = lowpass(0.02); make('leave', 2.6, (t, p) => (l(rnd()) * 5 + tone(90 + p * 160, t) * 0.12) * Math.sin(Math.PI * Math.min(1, p * 1.1))); },
+  () => { const l = lowpass(0.02); make('leave', 3.2, (t, p) => (l(rnd()) * 5 + (tone(110 + p * 90, t * (1 + p)) + .4 * tone(330 + p * 270, t * (1 + p))) * .09) * Math.sin(Math.PI * Math.min(1, p * 1.05))); },
   () => { const l = lowpass(0.16), h = lowpass(0.05); make('breath', 0.42, (t, p) => { const n = rnd(); return (l(n) - h(n)) * Math.sin(Math.PI * p) ** 2 * 0.8; }); },
   () => { // つなぎ目が分からない周期の、空調の低いうなり
     const l = lowpass(0.03), n = 4 * SR, a = new Float32Array(n + SR); for (let i = 0; i < a.length; i++) a[i] = l(rnd());
@@ -63,8 +65,9 @@ export function loop(name, vol) {
   if (!ctx || loops[name]) return;
   const s = ctx.createBufferSource(), g = ctx.createGain();
   s.buffer = buf[name]; s.loop = true; g.gain.value = vol; s.connect(g).connect(master); s.start();
-  loops[name] = s;
+  loops[name] = s; s.gainNode = g;
 }
+export function loopVolume(name, v) { const g = loops[name]?.gainNode; if (g) g.gain.setTargetAtTime(v, ctx.currentTime, .15); }
 export function stopLoop(name) { loops[name]?.stop(); delete loops[name]; }
 document.addEventListener('visibilitychange', () => {
   if (!ctx) return;

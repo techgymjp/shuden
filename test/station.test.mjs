@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildStation, choices, signModel, correctKey, other, reachable, floorY, overlaps, shortestPath } from '../js/station.js';
+import { buildStation, choices, signModel, correctKey, other, reachable, floorY, overlaps, shortestPath, TYPES, DIRS } from '../js/station.js';
 import { CONFIG } from '../js/config.js';
 import { LANGS, KEYS, TABLE } from '../js/i18n.js';
-const SEEDS = Array.from({ length: 1500 }, (_, i) => i + 1), stations = SEEDS.map(s => buildStation(s));
-const every = fn => () => { for (const st of stations) try { fn(st); } catch (e) { e.message = `seed ${st.seed}: ${e.message}`; throw e; } };
+const SEEDS = Array.from({ length: 1500 }, (_, i) => i + 1), stations = SEEDS.map(s => buildStation(s % TYPES.length, s));
+const every = fn => () => { for (const st of stations) try { fn(st); } catch (e) { e.message = `${st.type.id} seed ${st.seed}: ${e.message}`; throw e; } };
 
 test('分かれ道は7回', every(st => assert.equal(Object.values(st.nodes).filter(n => n.type === 'junction').length, 7)));
 
@@ -26,6 +26,7 @@ test('案内板はうそをつかない', every(st => {
     if (st.nodes[at].type !== 'junction') continue;
     const ch = choices(st, e, at);
     for (const c of signModel(st, e, at).cols) {
+      if (c.shut) { assert.ok(!ch[c.key]); assert.ok(!c.rows.some(r => r.goal)); continue; } // 閉まった道は本当に無い
       const real = reachable(st, ch[c.key].edge, at);
       assert.ok(c.rows.length >= 1 && c.rows.length <= CONFIG.signRows);
       assert.equal(c.rows.some(r => r.goal), real.some(n => n.type === 'goal'));
@@ -53,8 +54,8 @@ test('出口番号とホーム番号はそれぞれ1つずつ', every(st => {
 test('駅は毎回ちがい、番号が同じなら同じ駅になる', () => {
   const shape = st => JSON.stringify(Object.values(st.nodes).map(n => [n.x, n.z, n.y, n.line, n.platform, n.exit]));
   assert.ok(new Set(stations.map(shape)).size > 1490);
-  assert.equal(shape(buildStation(7)), shape(buildStation(7)));
-  assert.ok(new Set(stations.map(s => s.goal.line)).size === 7);
+  assert.equal(shape(buildStation(4, 7)), shape(buildStation(4, 7)));
+  assert.ok(new Set(stations.map(s => s.goal.line)).size >= 7);
 });
 
 test('床の高さは両端で一致', every(st => { for (const e of st.edges) { assert.equal(floorY(e, 0), e.ya); assert.equal(floorY(e, e.len), e.yb); } }));
@@ -73,3 +74,29 @@ test('20言語すべてに同じ項目と差し込みがある', () => {
     assert.equal(vars(TABLE[code][k]), vars(TABLE.ja[k]), `${code}.${k}`);
   });
 });
+
+test('自分の路線は、その板に書かれたことだけで見分けられる', every(st => {
+  const look = (m, r) => (r.kind !== 'line' ? null : m.show === 'platform' ? r.platforms.join() : m.show === 'building' ? 'b' + r.building : r.line + ':' + r.platforms.join());
+  for (const e of st.edges) for (const at of [e.a, e.b]) {
+    if (st.nodes[at].type !== 'junction') continue;
+    const m = signModel(st, e, at), col = m.cols.find(c => c.rows.some(r => r.goal)); if (!col) continue;
+    const g = col.rows.find(r => r.goal); assert.ok(g.platforms.includes(st.goal.platform));
+    for (const c of m.cols) if (c !== col && !c.shut) for (const r of c.rows) assert.notEqual(look(m, r), look(m, g), at);
+  }
+}));
+
+test('駅の種類ごとの特徴がある', every(st => {
+  const N = Object.values(st.nodes), lines = new Set(N.map(n => n.line).filter(Boolean)).size;
+  if (st.type.id === 'first') assert.ok(lines <= 3);
+  if (st.type.id === 'five') assert.ok(lines <= 5);
+  if (st.type.id === 'works') assert.equal(N.filter(n => n.shut !== undefined).length, 4);
+  if (st.type.id === 'mall') assert.equal(N.filter(n => n.show === 'building').length, 3);
+  if (st.type.id === 'slant') assert.ok(st.edges.some(e => e.dir % 2));
+  assert.equal(st.nodes.G.links[0].ya - st.nodes.G.links[0].yb, 7); // 最後は必ず下り階段
+}));
+
+test('道どうしは90度以上離れている', every(st => {
+  for (const n of Object.values(st.nodes)) { if (n.type !== 'junction') continue;
+    const d = n.links.map(e => (e.a === n.id ? e.dir : (e.dir + 4) % 8)).sort((a, b) => a - b);
+    d.forEach((x, i) => assert.ok(((d[(i + 1) % d.length] - x + 8) % 8) >= 2)); }
+}));
