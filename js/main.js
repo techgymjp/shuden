@@ -202,6 +202,7 @@ function dailyPage() {
   $('#week').innerHTML = [-6, -5, -4, -3, -2, -1, 0].map(i => { const k = shift(today, i), d = days[k];
     return `<li>${fmt({ weekday: 'narrow' }, k)}<i class="${d ? (d.h === 'win' ? 'win' : 'lose') : ''}">${d ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d.h === 'win' ? 'M5 12.5l5 5L19 7' : 'M6 6l12 12M18 6L6 18'}"/></svg>` : ''}</i></li>`; }).join('');
   $('#dStreak').textContent = n > 1 ? t('streak', { n }) : ''; $('#dMain').textContent = rec ? wording(rec).main : '';
+  $('#dGo').hidden = !!rec && !rec.trail; // 時差で日付が戻ったとき、足あとはもう残っていない
   $('#dGo').textContent = t(rec ? 'trail' : 'start'); $('#dNote').textContent = rec ? t('wait', { t: untilNext().split(':').map((v, i) => new Intl.NumberFormat(getLang(), { style: 'unit', unit: i ? 'minute' : 'hour', unitDisplay: 'short' }).format(v)).join(' ') }) : t('once');
   $('#dGo').onclick = () => { unlock(); play('pick', .6); if (dayKey() !== today) return dailyPage(); // 開いたまま日付が変わった
     if (!rec) return begin(type, today);
