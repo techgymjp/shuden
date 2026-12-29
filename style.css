@@ -116,3 +116,4 @@ small{font-size:14px;text-align:center;font-weight:500}
 #dash.on{background:var(--blue)}#dash.tired{opacity:.55}
 #toast.low{top:auto;bottom:calc(5vh + 116px)}#toast.low strong{font-size:20px}
 #store{display:flex;align-items:center;justify-content:center;min-height:54px;margin-top:12px;padding:10px 16px;border:2px solid var(--navy);border-radius:8px;background:#fff;color:var(--navy);font-size:17px;font-weight:800;text-align:center;text-decoration:none}
+#storeTop{grid-column:1/-1;justify-self:center;display:flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:8px;background:rgba(16,28,61,.86);color:#fff;font-size:15px;font-weight:700;text-align:center}
