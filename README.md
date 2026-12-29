@@ -8,6 +8,7 @@
 ウェブ版と同じ中身を [Capacitor](https://capacitorjs.com/) で包んだアプリです（パッケージ名 `jp.techgym.shuden`）。
 mainへプッシュすると GitHub Actions が動作確認用の APK（テスト広告）を作り、下のページに載せます。
 
+- Google Play: https://play.google.com/store/apps/details?id=jp.techgym.shuden
 - リリース画面: https://github.com/techgymjp/shuden/releases/tag/android-latest
 - APKを直接ダウンロード: https://github.com/techgymjp/shuden/releases/latest/download/shuden.apk
 
